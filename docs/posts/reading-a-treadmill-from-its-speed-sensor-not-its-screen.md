@@ -174,11 +174,20 @@ The screen on the T-Display shows speed in large digits, with incline, the conso
 
 ## Into Tracktual
 
-The point of all this was Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. The treadmill's own speed and slope should sit next to the heart rate the watch recorded for the same run.
+The point of all this was Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. Now the treadmill's own speed and slope go there too, next to the heart rate the watch records for the same run.
 
-Tracktual takes measurements in batches, as JSON, sent as a device of your own. You set the device up under your user settings in Tracktual, and from then on it can send.
+Tracktual takes measurements as JSON, in batches, from a device of your own. You add the device under Settings in Tracktual, a treadmill under gym equipment, and get a key for it. The key is shown once.
 
-<!-- TODO before publishing: the rest of the lifecycle, from the box through Home Assistant to a session in Tracktual, with a screenshot of a treadmill run next to the watch's data. -->
+Home Assistant does the sending. An automation fires on every change of speed, incline or someone being on the belt, and posts one sample with the time the value changed, not the time it was sent:
+
+```json
+{"samples": [{"t": "2026-12-05T19:40:12.481+00:00", "running": true,
+              "speed_kmh": 8.0, "incline_pct": 6.8, "cadence": 124}]}
+```
+
+Tracktual holds each reading until the next one, so a change is all it needs. That fits the quiet box: nothing goes out while the belt stands still, except the moment it stops. Cadence rides along with the other changes instead of triggering on its own, since it changes with every step. And when the watch records a run at the same time, that run gets the belt's speed.
+
+<!-- TODO before publishing: a screenshot of a treadmill run in Tracktual next to the watch's data. -->
 
 ## What is left
 
