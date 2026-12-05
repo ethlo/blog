@@ -144,7 +144,7 @@ Then I checked the levels in between, and 8 showed 7.1. I went through all of th
 | 14 | 13.9 % |
 | 15 | 14.9 % |
 
-Zero came back to 0.0 every time, so the tape was not creeping. The ends match the console to within a few tenths. In the middle the lift gives less than it claims: level 6 is 5.3%, and level 8 is 6.8%. The lift arm moves in an arc, and the console's levels seem to be steps of the motor rather than steps of slope.
+Zero came back to 0.0 every time, so the tape was not creeping. The ends match the console to within a few tenths. In the middle the lift gives less than it claims: level 6 is 5.3%, and level 8 is 6.8%. Then 10 catches up again. A lift arm moving in an arc would bend the whole curve smoothly, so that is not what this is. Between 4 and 6 the slope rises 1.0%, between 8 and 10 it rises 3.0%. My guess is that the console's targets for 6 and 8 are simply set low, but I have not found out why.
 
 So the box now reports both. Incline is the real slope, which is the honest number for training data. Incline level maps that back to what the console would say, through the table above, so the two can be compared.
 
