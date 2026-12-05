@@ -1,5 +1,6 @@
 ---
 date: 2026-12-05
+draft: true
 categories:
   - Home Assistant
 thumb: assets/treadmill/installed-on-side-rail.jpg
@@ -173,7 +174,11 @@ The screen on the T-Display shows speed in large digits, with incline, the conso
 
 ## Into Tracktual
 
-The point of all this was Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. Now the treadmill's own speed and slope go to Tracktual too, so a treadmill run sits next to the heart rate the watch recorded for the same run.
+The point of all this was Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. The treadmill's own speed and slope should sit next to the heart rate the watch recorded for the same run.
+
+Tracktual takes measurements in batches, as JSON, sent as a device of your own. You set the device up under your user settings in Tracktual, and from then on it can send.
+
+<!-- TODO before publishing: the rest of the lifecycle, from the box through Home Assistant to a session in Tracktual, with a screenshot of a treadmill run next to the watch's data. -->
 
 ## What is left
 
