@@ -2,9 +2,10 @@
 date: 2026-12-05
 categories:
   - Home Assistant
+thumb: assets/treadmill/installed-on-side-rail.jpg
+description: "I wanted the numbers on my treadmill's screen in Home Assistant. I ended up measuring the belt instead, and the belt turned out to be more honest than the screen."
 share: assets/social/reading-a-treadmill-from-its-speed-sensor-not-its-screen.png
 image: assets/thumbs/reading-a-treadmill-from-its-speed-sensor-not-its-screen.jpg
-description: "I wanted the numbers on my treadmill's screen in Home Assistant. I ended up measuring the belt instead, and the belt turned out to be more honest than the screen."
 ---
 
 # Reading a treadmill from its speed sensor, not its screen
@@ -38,7 +39,9 @@ What I lose is everything that only exists inside the console: the program, the 
 
 The board is a LilyGO T-Display, an ESP32 with a small screen, running ESPHome. It is powered by a USB charger, not by the treadmill. The only thing the two share is ground.
 
-![The T-Display and the ADXL345 breakout](../assets/treadmill/board-and-accelerometer.jpg)
+![The ADXL345 being soldered to the T-Display in helping hands](../assets/treadmill/wiring-the-accelerometer.jpg)
+
+*The ADXL345 on I2C, four wires plus two to tie CS and SDO.*
 
 ## The sensor was not 12 volts
 
@@ -63,6 +66,10 @@ The easiest place to tap turned out to be the sensor cable right at the front ro
 So the 12 V I had measured was the sensor's supply. The signal is pulled up to about 6 V. Through my divider, 6 V became 1.5 V, which the ESP32 does not reliably read as high.
 
 The fix was a smaller top resistor, three 10k in series for 30k. That gives 3.16 V with nothing else on the line, and about 2.7 V with a typical 10k pull-up on the board. Both are a clean high and safely under 3.3 V. I went a bit lower than an even split on purpose, because the divider sags the line a little and there has to be margin on the low side as well.
+
+![The finished board with both resistor chains](../assets/treadmill/finished-board.jpg)
+
+*The finished board. Blue goes to the sensor's signal, white to its ground, green to GPIO 32.*
 
 <svg viewBox="0 0 640 170" role="img" aria-label="The sensor's white signal wire goes through 30k to the ESP32's GPIO 32. From GPIO 32, 34.7k goes to the sensor's black ground wire, which is also the ESP32's ground. The red 12 volt wire is left alone." style="width:100%;max-width:640px;height:auto;font-family:inherit">
 <g fill="none" stroke="currentColor" stroke-opacity="0.5">
@@ -159,6 +166,10 @@ The motor alone gets almost as far as a soft walking step. At 0.06 g it counted 
 Once it was in Home Assistant, it sent data all the time. Every sensor published on a fixed interval, so the database filled up with a treadmill standing still. Now each value is only sent when it changes by more than a little: 0.1 km/h for speed, 0.2% for incline. When the belt stops, one 0 goes out and then it is quiet.
 
 The screen on the T-Display shows speed in large digits, with incline, the console level, cadence and distance below. It is dark until someone presses the button or the belt starts moving, and it goes dark a minute after it stops.
+
+![The box on the side rail, next to the motor and the front roller](../assets/treadmill/installed-on-side-rail.jpg)
+
+*Installed, for now, on the side rail next to the motor. That motor is what fakes the footsteps.*
 
 ## What is left
 
