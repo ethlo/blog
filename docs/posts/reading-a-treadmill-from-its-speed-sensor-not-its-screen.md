@@ -3,14 +3,14 @@ date: 2026-12-05
 categories:
   - Home Assistant
 thumb: assets/treadmill/installed-on-side-rail.jpg
-description: "I wanted the numbers on my treadmill's screen in Home Assistant. I ended up measuring the belt instead, and the belt turned out to be more honest than the screen."
+description: "I wanted my treadmill runs in Tracktual, next to the workouts from my Garmin. I ended up ignoring the treadmill's screen and measuring the belt instead, and the belt turned out to be more honest than the screen."
 share: assets/social/reading-a-treadmill-from-its-speed-sensor-not-its-screen.png
 image: assets/thumbs/reading-a-treadmill-from-its-speed-sensor-not-its-screen.jpg
 ---
 
 # Reading a treadmill from its speed sensor, not its screen
 
-I wanted the numbers on my treadmill's screen in Home Assistant, every second. I ended up ignoring the screen completely and measuring the belt instead, and the belt turned out to be more honest than the screen.
+I wanted my treadmill runs in [Tracktual](https://tracktual.com), next to the workouts from my Garmin watch, with speed and incline every second. I ended up ignoring the screen completely and measuring the belt instead, and the belt turned out to be more honest than the screen.
 
 <!-- more -->
 
@@ -31,13 +31,13 @@ So the plan became two sensors and an ESP32:
 - the treadmill's own speed sensor at the front roller, tapped in parallel with the console
 - an ADXL345 accelerometer on the frame, for incline from gravity and for footfalls from the shaking
 
-What I lose is everything that only exists inside the console: the program, the speed you asked for and the calorie guess. I can live with that. Home Assistant can work out time and distance itself.
+What I lose is everything that only exists inside the console: the program, the speed you asked for and the calorie guess. I can live with that. Time and distance can be worked out from the belt, and the watch already has my heart rate.
 
 ![The motor bay](../assets/treadmill/motor-bay.jpg)
 
 *The motor bay. The inverter is the grey box at the bottom, the motor is above it.*
 
-The board is a LilyGO T-Display, an ESP32 with a small screen, running ESPHome. It is powered by a USB charger, not by the treadmill. The only thing the two share is ground.
+The board is a LilyGO T-Display, an ESP32 with a small screen, running ESPHome. It sends to Home Assistant, which is where the data lands first. It is powered by a USB charger, not by the treadmill. The only thing the two share is ground.
 
 ![The ADXL345 being soldered to the T-Display in helping hands](../assets/treadmill/wiring-the-accelerometer.jpg)
 
@@ -171,8 +171,12 @@ The screen on the T-Display shows speed in large digits, with incline, the conso
 
 *Installed, for now, on the side rail next to the motor. That motor is what fakes the footsteps.*
 
+## Into Tracktual
+
+The point of all this was Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. Now the treadmill's own speed and slope go to Tracktual too, so a treadmill run sits next to the heart rate the watch recorded for the same run.
+
 ## What is left
 
-The accelerometer is still held on with tape. When it gets screwed down, on the deck, the incline table and the step threshold need redoing. And the data needs somewhere to go: a dashboard, and a summary of each session when the belt stops.
+The accelerometer is still held on with tape. When it gets screwed down, on the deck, the incline table and the step threshold need redoing.
 
 What I have now is a treadmill that reports what it actually does. For a treadmill with no Bluetooth, that is more than the console ever told me.
