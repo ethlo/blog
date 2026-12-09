@@ -187,7 +187,13 @@ Home Assistant does the sending. An automation fires on every change of speed, i
 
 Tracktual holds each reading until the next one, so a change is all it needs. That fits the quiet box: nothing goes out while the belt stands still, except the moment it stops. Cadence rides along with the other changes instead of triggering on its own, since it changes with every step. And when the watch records a run at the same time, that run gets the belt's speed.
 
-<!-- TODO before publishing: a screenshot of a treadmill run in Tracktual next to the watch's data. -->
+Tracktual also shows the treadmill live on its front page while it runs. Here it is next to the console during the same run:
+
+![Tracktual showing the treadmill live: 6.8 km/h, 5.3 % incline, 1 h 8 min, 7.73 km](../assets/treadmill/tracktual-live.png)
+
+![The console during the same run: 6.7 km/h at incline level 6](../assets/treadmill/console-during-run.jpg)
+
+*Tracktual says 6.8 km/h and 5.3%. The console says 6.7 and level 6, and level 6 is exactly the one the table above puts at 5.3%.*
 
 ## What is left
 
