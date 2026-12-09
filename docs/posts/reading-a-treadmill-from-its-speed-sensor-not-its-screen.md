@@ -1,6 +1,5 @@
 ---
-date: 2026-12-05
-draft: true
+date: 2026-12-09
 categories:
   - Home Assistant
 thumb: assets/treadmill/installed-on-side-rail.jpg
@@ -160,7 +159,7 @@ My first threshold was 0.45 g, and I ran on it, landing hard on my heels, and it
 - walking: 0.07 to 0.18 g
 - running: 0.11 to 0.23 g
 
-The motor alone gets almost as far as a soft walking step. At 0.06 g it counted about one step a second with nobody on the belt. At 0.09 g the motor stays out, walking cadence reads 120 to 126, and the occasional soft step is missed. It works, but there is not much room. The sensor will most likely move to the deck, under where the feet land, when I screw it down properly. Then incline needs calibrating again.
+The motor alone gets almost as far as a soft walking step. At 0.06 g it counted about one step a second with nobody on the belt. At 0.09 g the motor stays out, walking cadence reads 120 to 126, and the occasional soft step is missed. It works, but there is not much room.
 
 ## A box that is quiet when nobody runs
 
@@ -197,7 +196,7 @@ Tracktual also shows the treadmill live on its front page while it runs. Here it
 
 ## What is left
 
-It already works well enough that I use it every time. One step is left: the accelerometer is still taped to the side rail, close to the motor that fakes the footsteps. It is moving to the underside of the deck board, under where the feet land. That is where the feet hit, so the footfalls should stand out more from the motor. Only the sensor moves; the T-Display stays where I can see it.
+It already works well enough that I use it every time. One step is left: the accelerometer is still taped to the side rail, next to the motor. It is moving to the underside of the deck board, under where the feet land, so the footfalls should stand out more from the motor. Only the sensor moves; the T-Display stays where I can see it.
 
 ![The underside of the treadmill deck](../assets/treadmill/under-the-deck.jpg)
 
