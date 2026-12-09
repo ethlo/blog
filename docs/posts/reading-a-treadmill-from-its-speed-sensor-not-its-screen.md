@@ -197,7 +197,7 @@ Tracktual also shows the treadmill live on its front page while it runs. Here it
 
 ## What is left
 
-It already works well enough that I use it every time. One step is left: the accelerometer is still taped to the side rail, a hand's reach from the motor that fakes the footsteps. It is moving to the underside of the deck board, under where the feet land. The board sits on its own mounts, so the footfalls should stand out more and the motor less. Only the sensor moves; the T-Display stays where I can see it.
+It already works well enough that I use it every time. One step is left: the accelerometer is still taped to the side rail, close to the motor that fakes the footsteps. It is moving to the underside of the deck board, under where the feet land. That is where the feet hit, so the footfalls should stand out more from the motor. Only the sensor moves; the T-Display stays where I can see it.
 
 ![The underside of the treadmill deck](../assets/treadmill/under-the-deck.jpg)
 
