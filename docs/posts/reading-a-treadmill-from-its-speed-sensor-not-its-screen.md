@@ -37,7 +37,7 @@ What I lose is everything that only exists inside the console: the program, the 
 
 *The motor bay. The inverter is the grey box at the bottom, the motor is above it.*
 
-The board is a LilyGO T-Display, an ESP32 with a small screen, running ESPHome. It sends to Home Assistant, which is where the data lands first. It is powered by a USB charger, not by the treadmill. The only thing the two share is ground.
+The board is a T-Display, an ESP32 with a small screen, running ESPHome. Mine is a TENSTAR copy of the LilyGO board, and ESPHome treats it the same. It sends to Home Assistant, which is where the data lands first. It is powered by a USB charger, not by the treadmill. The only thing the two share is ground.
 
 ![The ADXL345 being soldered to the T-Display in helping hands](../assets/treadmill/wiring-the-accelerometer.jpg)
 
@@ -193,6 +193,19 @@ Tracktual also shows the treadmill live on its front page while it runs. Here it
 ![The console during the same run: 6.7 km/h at incline level 6](../assets/treadmill/console-during-run.jpg)
 
 *Tracktual says 6.8 km/h and 5.3%. The console says 6.7 and level 6, and level 6 is exactly the one the table above puts at 5.3%.*
+
+## What it cost
+
+| Part | Price |
+|------|------:|
+| T-Display ESP32 (TENSTAR) | 41 kr |
+| GY-291 ADXL345 | 39 kr |
+| Resistors, wire, USB charger | from the drawer |
+| **Total** | **80 kr** |
+
+The T-Displays came in a pack of three, so there are two more waiting for a reason.
+
+For the plan I did not follow I also bought a logic analyser, hook clips, a level shifter, an optocoupler module and an ESP32-S3, about 200 kr together. The plan that did not happen cost more than twice the one that did. They will come in handy. They always say that.
 
 ## What is left
 
