@@ -197,6 +197,12 @@ Tracktual also shows the treadmill live on its front page while it runs. Here it
 
 ## What is left
 
-The accelerometer is still held on with tape. When it gets screwed down, on the deck, the incline table and the step threshold need redoing.
+It already works well enough that I use it every time. One step is left: the accelerometer is still taped to the side rail, a hand's reach from the motor that fakes the footsteps. It is moving to the underside of the deck board, under where the feet land. The board sits on its own mounts, so the footfalls should stand out more and the motor less. Only the sensor moves; the T-Display stays where I can see it.
+
+![The underside of the treadmill deck](../assets/treadmill/under-the-deck.jpg)
+
+*Where the sensor is going.*
+
+After the move, the incline table and the step threshold need measuring again.
 
 What I have now is a treadmill that reports what it actually does. For a treadmill with no Bluetooth, that is more than the console ever told me.
