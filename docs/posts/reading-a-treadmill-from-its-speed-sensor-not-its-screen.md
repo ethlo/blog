@@ -200,7 +200,7 @@ It already works well enough that I use it every time. One step is left: the acc
 
 ![The underside of the treadmill deck](../assets/treadmill/under-the-deck.jpg)
 
-*Where the sensor is going. Down there it will also have to fight the dust bunnies for the space, and they have been there for years.
+*Where the sensor is going. Down there it will also have to fight the dust bunnies for the space, and they have been there for years.*
 
 After the move, the incline table and the step threshold need measuring again.
 
