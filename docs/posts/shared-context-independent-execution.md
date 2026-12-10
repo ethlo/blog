@@ -4,6 +4,7 @@ categories:
   - AI
 description: "Wikis, decision records and handovers tend to go stale with people. With AI agents doing the work on a game, the same practices suddenly pay off on every task, and the human job moves to deciding what is still true."
 share: assets/social/shared-context-independent-execution.png
+image: assets/thumbs/shared-context-independent-execution.jpg
 ---
 
 # Shared context, independent execution
@@ -17,6 +18,10 @@ We built documentation systems, wikis and knowledge bases. We added ticketing sy
 And somehow a lot of it ends up stale, bureaucratic or disconnected from the actual work. The wiki page describes the system as it was two reorganisations ago. The decision record exists, but nobody reads it before making the opposite decision. The handover document is written on the last day and opened by no one.
 
 For the past months I have been building a game, [BLASTFLOOR](https://blastfloor.com), mostly with AI agents doing the work. Engine, game, server, tools and the website, in one codebase. What surprised me is that the old practices suddenly work. Not because the agents are smarter than people, but because we can make reading the relevant documents part of every task, and the agents actually use that context.
+
+![A BLASTFLOOR match on the Vertigo map: a rail gun shot across a tall industrial shaft above a lava pit](../assets/shared-context/vertigo-railgun.jpg)
+
+*BLASTFLOOR, on the Vertigo map.*
 
 ## What changes when agents are the readers
 
