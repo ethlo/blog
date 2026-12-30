@@ -2,20 +2,20 @@
 date: 2026-12-10
 categories:
   - AI
-description: "Wikis, decision records and handover documents go stale because nobody reads them. AI agents do read them, on every task. My job is now mostly to decide what is still true."
+description: "I am building a game mostly with AI agents. They read the wiki, the decision records and the notes on every task, so for once it is worth writing them."
 share: assets/social/shared-context-independent-execution.png
 image: assets/thumbs/shared-context-independent-execution.jpg
 ---
 
 # Shared context, independent execution
 
-Wikis, decision records and handover documents mostly go stale, since nobody reads them. I am building a game with AI agents, and they do read them, on every task. So now they pay off.
+I am building a game, [BLASTFLOOR](https://blastfloor.com), and for the past months AI agents have done most of the work. They read the documentation, the decision records and the notes before every task, so for once it is worth writing them.
 
 <!-- more -->
 
-You probably know how it goes. The wiki page describes the system as it was two reorganisations ago. The decision record exists, but nobody reads it before deciding the opposite. The handover document is written on the last day and opened by no one.
+In most organisations I know of, a lot of this goes stale. The wiki page describes the system as it was two reorganisations ago, and the handover document is written on the last day and nobody opens it. There are decision records, but people don't read them before they decide something else.
 
-The game is [BLASTFLOOR](https://blastfloor.com). For the past months agents have done most of the work on it: engine, game, server, tools and website, in one codebase. The agents are not smarter than people. But I can make reading the right documents a part of every task, and then they use what they read.
+I don't think the agents are smarter than people. But I can make reading the right documents a part of every task, and then they use them.
 
 ![A BLASTFLOOR match on the Vertigo map: a rail gun shot across a tall industrial shaft above a lava pit](../assets/shared-context/vertigo-railgun.jpg)
 
@@ -23,78 +23,62 @@ The game is [BLASTFLOOR](https://blastfloor.com). For the past months agents hav
 
 ## How it works
 
-I decide. A coordinating agent plans the work and splits it into tasks. Each task goes to a short-lived agent thread that opens a pull request, proves it works and merges it.
+The engine, game, server, tools and website are all in one codebase. I make the decisions, and one agent coordinates. It plans the work and splits it into tasks, and each task goes to a new agent that opens a pull request, shows that it works and merges it.
 
-Every task starts from the same repository instructions, decision records and project memory. The agents don't do this on their own. They read what the task points them to. I wrote about [the rules behind it](rules-that-make-an-ai-agent-useful-on-side-projects.md) earlier.
+All of them start with the same instructions, decision records and project memory. They don't go looking for this themselves, so the task has to point them to it. I wrote about [the rules I use](rules-that-make-an-ai-agent-useful-on-side-projects.md) earlier.
 
-Five things are different from what I know from organisations:
+Each task also says which files the agent owns, so several can work at the same time. When one of them finds out something, it is written down and the next one can use it. For some of the decisions there is also a check in the build, so it fails if someone breaks them.
 
-1. **Decision records get used.** One is applied in the next commit, and a build guard enforces it.
-2. **Things are found out once.** What one agent finds is where the next one starts.
-3. **Every file has an owner.** Each brief names the files a thread owns, so threads work in parallel without negotiating.
-4. **Feedback starts work.** A screenshot, a failing test or a crash log starts the next round directly.
-5. **Waiting is visible.** Every hand-off costs time I can measure. Agents that fetch things themselves don't wait.
+A developer would not read the wiki before every small change, as it takes too much time. The same goes for asking someone else to reproduce a bug or run a test, since you have to send a message and wait, or have a meeting. With agents this costs so little that I can do it for every task.
 
-This is old advice, and it used to cost too much. A developer does not read the wiki before every small change. It isn't worth the time. Getting someone else to reproduce a screenshot or run a test takes a meeting, or at least a message and a wait. For an agent it is cheap enough to do on every task, however small.
+The examples below are all from a few hours of work.
 
-## A few hours of it
+## Screenshots and builds
 
-These are all from the same few hours of recent work.
+The agents run in the cloud and have no GPU. When one of them needed a screenshot, the coordinator had to ask an agent on my bake PC and send the picture back. It took minutes each time, and a few hundred words of explaining.
 
-### Waiting was the slow part
+One of the agents then made a workflow so that any agent can ask for screenshots itself. The first run took 3.8 minutes, and 3 minutes of that was building the game client. Taking the pictures took 6 seconds. So it changed the workflow to reuse the client, and an hour later it took 23 seconds.
 
-The agents in the cloud have no GPU. Every screenshot went through the coordinator to an agent on my bake PC and back, with minutes of waiting and a few hundred words of retelling each time.
+The test builds were also slow. We had moved some folders, and the asset cache used the file paths in its keys, so it thought everything had changed. Now it uses the content instead, and the build takes 11 minutes and not 29.
 
-One thread built a workflow that lets any agent request a batch of shots itself. The first run took 3.8 minutes. Building the game client was 3 minutes of that, and taking the shots was 6 seconds. So the thread made the client reusable. An hour later a warm round took 23 seconds.
+It was the same with the level bakes. The bake took 48 seconds, but it also spent almost 8 minutes on re-encoding prop textures that had not changed. Now it only does that when the props on a map change.
 
-The test builds had the same kind of problem. Some folders were moved, and the asset cache thought every input had changed, since its keys included file paths. With keys made from the content, the build went from 29 to 11 minutes.
-
-In the level bakes, the bake itself took 48 seconds. Almost 8 minutes went to re-encoding prop textures that had not changed. Now they are kept, and redone only when a map's props change.
-
-| Loop | Before | After |
+| | Before | After |
 | --- | --- | --- |
-| Screenshot round | 3.8 min | 23 sec |
+| Screenshots | 3.8 min | 23 sec |
 | Test build | 29 min | 11 min |
 | Level bake | 11.5 min | 3.1 min |
 
-None of these fixes are clever. But when an answer takes 23 seconds, an agent checks its own work instead of guessing.
+These are simple fixes, but they matter. When a screenshot takes 23 seconds the agents use it to check their own work, and before that they were often guessing.
 
-### Send the log, not the story
+## The game that froze on my phone
 
-The game froze on my phone. A phone has no developer console, so all anyone had was my description.
+The game froze on my phone. There is no developer console on a phone, so I could only describe what I saw.
 
-Within a few hours the agents had added a report button in the game. One click sends the picture, settings, build and log. They also made the page keep its own boot log and send it when a run stops answering.
+Within a few hours the agents had added a report button in the game that sends a picture, the settings, the build and the log. They also made the page save its own boot log, and send it if the game stops responding.
 
-The next log went straight to the right thread. The game was not hung at all. It loaded fully and ran at 30 to 67 frames per second, with music playing. "It hangs" was two separate bugs. The menu ignored taps, because the finger's position was gone on the frame the tap ended. That was fixed within the hour. And the screen was milky white everywhere except the lava.
+The next log showed that the game was not frozen. It had loaded and was running at 30 to 67 frames per second, with music. There were two other bugs. The menu didn't react when I tapped it, because the position of the finger was already gone when the tap ended. That was fixed within the hour. The other one was that the screen was milky white everywhere except the lava.
 
-"Milky white" was my description, and it sent the rendering agent looking for haze or fog. It made test links that switch off fog, haze, sun, lamps and reflections one at a time, so I could narrow it down on the phone.
+I wrote "milky white", so the agent working on the rendering started looking for too much haze or fog. It made test links that turn off fog, haze, sun, lamps and reflections one at a time, so I could test it on the phone.
 
-Then I sent plain screenshots, and the coordinator saw it. The level's walls and floors were not drawn, and I was looking straight through them at the sky. Props, bots, the gun and the lava were all there. We had been looking in the fog code, and the bug was in the level drawing.
+Then I sent some plain screenshots, and the coordinator saw that it was not haze. The walls and floors were not drawn at all, so I was looking at the sky. The props, the bots, the gun and the lava were there. After that they could look at the code that draws the level, and leave the fog alone.
 
-A description is my interpretation. A screenshot or a log is data, and an agent can act on it directly.
+My own description sent us in the wrong direction both times, and it was the log and the screenshots that helped.
 
-### Threads that stay out of each other's way
+## Working at the same time
 
-In the same hours we cleaned up the repository, from hundreds of old branches to one code branch, with the history kept in archive tags. Several threads worked at once, on the cleanup, the screenshot workflow, the report tool and a new map.
+We also cleaned up the repository, from hundreds of old branches to one code branch. The history is kept in archive tags. At the same time other agents worked on the screenshots, the report button and a new map.
 
-They did not step on each other. Each brief named the files it owned, and each engine crate has a defined public interface. The few real overlaps went through the coordinator.
+This mostly worked without conflicts, since each task said which files it owned, and the parts of the engine have defined public interfaces. There were a few overlaps, and the coordinator handled those.
 
-The coordinator used to do two jobs. One is deciding what gets done, in what order and by whom. It still does that, and it is still needed. The other was carrying screenshots, logs and findings back and forth. Most of that is gone, since the threads now fetch pictures and logs themselves.
+The coordinator used to send screenshots and logs back and forth. The agents get the pictures and logs themselves now, so it can mostly do the planning, and that is still needed.
 
-My decisions are written down with a date, in my own words. When I said "I will never go back to Unreal for this project", that sentence went into the record, and the next agent does not need to ask. When a choice really is mine, I get a small card with a recommendation. The work continues on the recommended option while I am away.
+When I decide something it is written down with a date, in my own words. I said "I will never go back to Unreal for this project", and that is now in the record, so the next agent doesn't have to ask. If they need me to decide something I get a small card with a recommendation, and they continue with the recommended option until I answer.
 
-## What goes wrong
+## Problems
 
-Agents also write, fast, and not all of it is good.
+The agents write a lot of notes, and many of them are not worth keeping. It can be a rule from last week, a workaround for a tool we don't use any more, or something about a machine that is gone. If I don't clean up, it ends up like the wikis I complained about, only faster. We went through the project memory in the same hours and removed everything about the old engine. Notes now have a date and a source, and when I change a rule the old one is replaced.
 
-**Stale notes.** Agents write memory notes as eagerly as they read them: a rule from last week, a workaround for a tool we have retired, a note about a machine that no longer exists. Leave it alone and you get the same stale wiki, only faster. We trimmed the project memory in the same hours and dropped every line about the previous engine. Notes now carry a date and a source. When I override a rule, the old line is replaced.
+They also like to build too much. For the screenshots, one proposal was a capture service that went through the queue for bug reports, with its own state and its own ways to fail. I called it a brittle mess, and asked why the reporting queue should have anything to do with screenshots. We went for the simple workflow instead.
 
-**Over-engineering.** Give an agent a problem and it will happily build a system. One proposal for screenshots was a capture service routed through the bug-report queue, with its own state and its own ways to fail. I called it a brittle mess. Why should the reporting queue have anything to do with screenshots? We kept the plain workflow that any agent can start, and that is the one that takes 23 seconds.
-
-The fix for both is a person who says no.
-
-## What is left for me
-
-I no longer pass information along or remind anyone of a decision. I decide things, and I delete notes that are no longer true.
-
-I don't trust the agents with that last part. They can use the notes and keep them up, but someone has to decide what is still true.
+So somebody has to say no, and somebody has to go through the notes and decide what is still true. I don't trust the agents to do that, so that is most of my job on this project now.
