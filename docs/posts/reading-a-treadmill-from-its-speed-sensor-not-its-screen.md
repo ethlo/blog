@@ -3,30 +3,30 @@ date: 2026-12-09
 categories:
   - Home Assistant
 thumb: assets/treadmill/installed-on-side-rail.jpg
-description: "I wanted my treadmill runs in Tracktual, next to the workouts from my Garmin. I ended up ignoring the treadmill's screen and measuring the belt instead, and the belt turned out to be more honest than the screen."
+description: "I wanted speed and incline from my treadmill in Tracktual, but it has no Bluetooth. So I tapped its speed sensor and put an accelerometer on the frame, with an ESP32 to send it all to Home Assistant."
 share: assets/social/reading-a-treadmill-from-its-speed-sensor-not-its-screen.png
 image: assets/thumbs/reading-a-treadmill-from-its-speed-sensor-not-its-screen.jpg
 ---
 
 # Reading a treadmill from its speed sensor, not its screen
 
-I wanted my treadmill runs in [Tracktual](https://tracktual.com), next to the workouts from my Garmin watch, with speed and incline every second. I ended up ignoring the screen completely and measuring the belt instead, and the belt turned out to be more honest than the screen.
+I wanted my treadmill runs in [Tracktual](https://tracktual.com), next to the workouts from my Garmin watch, with speed and incline every second. The treadmill has no Bluetooth or app, so I tapped the speed sensor it already has and put an accelerometer on the frame. An ESP32 reads both and sends it to Home Assistant.
 
 <!-- more -->
 
-The treadmill is a Sportsmaster with a blue LCD console: time, speed, incline, distance and calories. No Bluetooth, no app, nothing that speaks a protocol I could just listen to. Under the hood there is a 3 HP three-phase motor on an inverter, an incline motor, and a small power board with a harness running up to the console.
+The treadmill is a Sportsmaster with a blue LCD console: time, speed, incline, distance and calories. As far as I can tell it doesn't speak any protocol I could just listen to. Under the hood there is a 3 HP three-phase motor on an inverter, an incline motor, and a small power board with a harness running up to the console.
 
 ![The treadmill console](../assets/treadmill/console.jpg)
 
-*Everything I wanted is on this screen. None of it leaves it.*
+*The console. It shows everything I wanted, but there is no way to get it out.*
 
 ## Not decoding the console
 
-The first plan was the obvious one. Tap the wires between the motor bay and the console, put a logic analyser on them, and work out what the board tells the screen. I ordered an analyser, test hooks, a level shifter and some optocouplers for it.
+The first plan was to tap the wires between the motor bay and the console, put a logic analyser on them and work out what the board tells the screen. I ordered an analyser, test hooks, a level shifter and some optocouplers for it.
 
-Then it struck me that I did not need what the console *says*. I needed what the treadmill *does*. Speed is the belt moving, and something already counts that, because the console shows it. Incline is the deck tilting, and gravity measures that for free.
+Then it struck me that I didn't really need any of that. The console shows the speed, so there has to be a sensor somewhere that counts the belt, and I could read that one directly. For the incline I could just use an accelerometer, since it is only the deck tilting.
 
-So the plan became two sensors and an ESP32:
+So I ended up with two sensors and an ESP32:
 
 - the treadmill's own speed sensor at the front roller, tapped in parallel with the console
 - an ADXL345 accelerometer on the frame, for incline from gravity and for footfalls from the shaking
@@ -51,7 +51,7 @@ I measured 12 V between two of the pins and took that as the signal level. The d
 
 ![Resistors found in a drawer](../assets/treadmill/resistors.jpg)
 
-*The parts budget.*
+*The resistors from the drawer.*
 
 ![The divider soldered to the T-Display](../assets/treadmill/divider-on-bench.jpg)
 
@@ -59,7 +59,7 @@ The first check of the divider read OL, open circuit. It turned out the probe wa
 
 ![The multimeter reading OL](../assets/treadmill/multimeter-ol.jpg)
 
-*OL. Not a broken joint, just a probe on the insulation.*
+*OL, because the probe was on the insulation.*
 
 The easiest place to tap turned out to be the sensor cable right at the front roller. That cable is red, black and white, not the red, black and blue I had read about for the sensor, so I measured again before soldering. White against black, turning the roller by hand, flipped between 0 and 5.9 V.
 
@@ -95,21 +95,21 @@ The fix was a smaller top resistor, three 10k in series for 30k. That gives 3.16
 <text x="168" y="94" font-size="11" fill="currentColor" opacity="0.6">not used</text>
 </svg>
 
-*The console keeps its wires. The divider only listens.*
+*The divider is connected in parallel, so the console still works as before.*
 
 ![The board taped next to the front roller](../assets/treadmill/tap-at-front-roller.jpg)
 
 *Tapped at the front roller, short wires and far from the inverter.*
 
-## Speed, three ways
+## Getting a stable speed
 
 The first version counted pulses per second. At 10 km/h on the console it showed 6.3 to 6.5, which gave me the scale: 0.248 m of belt per pulse, about 11 pulses a second at 10 km/h. It also flickered, because one pulse more or less in a second is 3%.
 
 So I switched to timing the gap between pulses instead, ESPHome's `pulse_meter`. That gives a speed for every pulse rather than once a second. It was much worse. The baseline was 10.2 km/h, with readings of 30 and more in between.
 
-The log showed why. Now and then a second edge arrived a few milliseconds after a real one. Noise from the motor or the inverter, most likely. Counting per second had averaged those away. Timing each gap took them literally, and a 4 ms gap is a very fast belt.
+In the log I could see that now and then a second edge arrived a few milliseconds after a real one, most likely noise from the motor or the inverter. When counting per second they were averaged away, but when timing each gap, a 4 ms gap is read as a very fast belt.
 
-There are now three layers against it. Edges closer than 20 ms to the last one are ignored, since real pulses are at least 45 ms apart even at 20 km/h. A median of the last five readings throws out the odd one that gets through. And anything over 25 km/h is dropped, because the treadmill does not go that fast.
+I ended up with three filters for this. Edges closer than 20 ms to the last one are ignored, since real pulses are at least 45 ms apart even at 20 km/h. A median of the last five readings throws out the odd one that gets through. And anything over 25 km/h is dropped, because the treadmill does not go that fast.
 
 ```yaml
 - platform: pulse_meter
@@ -122,11 +122,11 @@ There are now three layers against it. Edges closer than 20 ms to the last one a
   timeout: 2s         # no pulse for 2 s means 0 km/h
 ```
 
-The suggested hardware fix was a 100 nF capacitor across the bottom resistor. I had 10 µF and 470 µF, which would have smeared the real pulses out too, and a bag of unmarked ceramics. The software fix was enough, so they stayed in the bag.
+The suggested hardware fix was a 100 nF capacitor across the bottom resistor. I had 10 µF and 470 µF, which would have smeared the real pulses out too, and a bag of unmarked ceramics. The software fix turned out to be enough, so I left it at that.
 
 Against the console it is now within about 1%: 6 reads 6.0, 8 reads 8.0, 15 reads 15.2 and 20 reads 20.1. I suspect part of that last bit is the console. It probably shows the speed it asked the inverter for, and the sensor measures what the belt actually does.
 
-## The console's incline is a level, not a slope
+## The incline on the console is not the real slope
 
 The ADXL345 gives incline from gravity. A slow average of the three axes is gravity, and the angle of that against the board is the slope of whatever the board is stuck to. I taped it to the side rail with double-sided tape and calibrated it at console level 0, 10 and 15. A straight line through those three was within 0.1.
 
@@ -144,36 +144,36 @@ Then I checked the levels in between, and 8 showed 7.1. I went through all of th
 | 14 | 13.9 % |
 | 15 | 14.9 % |
 
-Zero came back to 0.0 every time, so the tape was not creeping. The ends match the console to within a few tenths. In the middle the lift gives less than it claims: level 6 is 5.3%, and level 8 is 6.8%. Then 10 catches up again. A lift arm moving in an arc would bend the whole curve smoothly, so that is not what this is. Between 4 and 6 the slope rises 1.0%, between 8 and 10 it rises 3.0%. My guess is that the console's targets for 6 and 8 are simply set low, but I have not found out why.
+Zero came back to 0.0 every time, so the tape was not creeping. The ends match the console to within a few tenths. In the middle it is lower than what the console says: level 6 is 5.3%, and level 8 is 6.8%, and then at 10 it is about right again. I first thought it was the lift arm moving in an arc, but that would bend the whole curve smoothly, and it doesn't. Between 4 and 6 the slope rises 1.0%, between 8 and 10 it rises 3.0%. My guess is that the console's targets for 6 and 8 are simply set low, but I have not found out why.
 
-So the box now reports both. Incline is the real slope, which is the honest number for training data. Incline level maps that back to what the console would say, through the table above, so the two can be compared.
+So the box now reports both. Incline is the real slope, and that is the one I use for training data. Incline level maps that back to what the console would say, through the table above, so the two can be compared.
 
 ## Steps from the shaking
 
 What is left after taking gravity out of the accelerometer is vibration, and each footfall is a jolt. More than a threshold, and at least 250 ms since the last one, counts as a step. That gives steps, cadence and an "on belt" sensor that knows whether someone is actually on the treadmill.
 
-My first threshold was 0.45 g, and I ran on it, landing hard on my heels, and it counted nothing. The side rail shakes far less than I had guessed. I logged the biggest jolt per second while standing still, walking and running:
+My first threshold was 0.45 g. I ran on it, landing hard on my heels, and it counted nothing, as the side rail shakes a lot less than I had guessed. I logged the biggest jolt per second while standing still, walking and running:
 
 - standing still: 0.01 to 0.02 g
 - the belt alone at 6 km/h, me standing on the side rails: 0.06 to 0.07 g
 - walking: 0.07 to 0.18 g
 - running: 0.11 to 0.23 g
 
-The motor alone gets almost as far as a soft walking step. At 0.06 g it counted about one step a second with nobody on the belt. At 0.09 g the motor stays out, walking cadence reads 120 to 126, and the occasional soft step is missed. It works, but there is not much room.
+The motor alone gets almost as far as a soft walking step. At 0.06 g it counted about one step a second with nobody on the belt. At 0.09 g the motor stays out, walking cadence reads 120 to 126, and the occasional soft step is missed. So it works, but the margin is small.
 
-## A box that is quiet when nobody runs
+## Too much data in Home Assistant
 
-Once it was in Home Assistant, it sent data all the time. Every sensor published on a fixed interval, so the database filled up with a treadmill standing still. Now each value is only sent when it changes by more than a little: 0.1 km/h for speed, 0.2% for incline. When the belt stops, one 0 goes out and then it is quiet.
+Once it was in Home Assistant, it sent data all the time. Every sensor published on a fixed interval, so the database was filling up with zeroes from a treadmill nobody was using. Now each value is only sent when it changes by more than a little: 0.1 km/h for speed, 0.2% for incline. When the belt stops it sends one 0, and then nothing until it starts again.
 
 The screen on the T-Display shows speed in large digits, with incline, the console level, cadence and distance below. It is dark until someone presses the button or the belt starts moving, and it goes dark a minute after it stops.
 
 ![The box on the side rail, next to the motor and the front roller](../assets/treadmill/installed-on-side-rail.jpg)
 
-*Installed, for now, on the side rail next to the motor. That motor is what fakes the footsteps.*
+*Installed on the side rail for now. It is right next to the motor, which is why the motor can be counted as steps.*
 
 ## Into Tracktual
 
-The point of all this was Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. Now the treadmill's own speed and slope go there too, next to the heart rate the watch records for the same run.
+The reason I did this was to get it into Tracktual. On a treadmill my watch only guesses the pace from my wrist, and it knows nothing about the incline. Now the treadmill's own speed and slope go there too, next to the heart rate the watch records for the same run.
 
 Tracktual takes measurements as JSON, in batches, from a device of your own. You add the device under Settings in Tracktual, a treadmill under gym equipment, and get a key for it. The key is shown once.
 
@@ -184,7 +184,7 @@ Home Assistant does the sending. An automation fires on every change of speed, i
               "speed_kmh": 8.0, "incline_pct": 6.8, "cadence": 124}]}
 ```
 
-Tracktual holds each reading until the next one, so a change is all it needs. That fits the quiet box: nothing goes out while the belt stands still, except the moment it stops. Cadence rides along with the other changes instead of triggering on its own, since it changes with every step. And when the watch records a run at the same time, that run gets the belt's speed.
+Tracktual holds each reading until the next one, so it only needs the changes, and nothing is sent while the belt stands still. Cadence changes with every step, so it doesn't trigger anything on its own, it is just included when one of the others changes. And when the watch records a run at the same time, that run gets the belt's speed.
 
 Tracktual also shows the treadmill live on its front page while it runs. Here it is next to the console during the same run:
 
@@ -203,18 +203,16 @@ Tracktual also shows the treadmill live on its front page while it runs. Here it
 | Resistors, wire, USB charger | from the drawer |
 | **Total** | **80 kr** |
 
-The T-Displays came in a pack of three, so there are two more waiting for a reason.
+The T-Displays came in a pack of three, so I have two left that I don't have a use for yet.
 
-For the plan I did not follow I also bought a logic analyser, hook clips, a level shifter, an optocoupler module and an ESP32-S3, about 200 kr together. The plan that did not happen cost more than twice the one that did. They will come in handy. They always say that.
+For the first plan I also bought a logic analyser, hook clips, a level shifter, an optocoupler module and an ESP32-S3, about 200 kr together. So I spent more than twice as much on parts I didn't use. I guess I will find a use for them at some point.
 
 ## What is left
 
-It already works well enough that I use it every time. One step is left: the accelerometer is still taped to the side rail, next to the motor. It is moving to the underside of the deck board, under where the feet land, so the footfalls should stand out more from the motor. Only the sensor moves; the T-Display stays where I can see it.
+It already works well enough that I use it every time. What I still want to do is move the accelerometer. It is taped to the side rail, next to the motor, and I want it on the underside of the deck board, under where the feet land, so the steps should stand out more from the motor. The T-Display stays where it is, so I can see it.
 
 ![The underside of the treadmill deck](../assets/treadmill/under-the-deck.jpg)
 
-*Where the sensor is going. Down there it will also have to fight the dust bunnies for the space, and they have been there for years.*
+*This is where the sensor is going. I should probably vacuum first.*
 
-After the move, the incline table and the step threshold need measuring again.
-
-What I have now is a treadmill that reports what it actually does. For a treadmill with no Bluetooth, that is more than the console ever told me.
+After that I have to measure the incline table and the step threshold again.
