@@ -10,15 +10,15 @@ image: assets/thumbs/reading-a-treadmill-from-its-speed-sensor-not-its-screen.jp
 
 # Reading a treadmill from its speed sensor, not its screen
 
-I wanted my treadmill runs in [Tracktual](https://tracktual.com), next to the workouts from my Garmin watch, with speed and incline every second. The treadmill has no Bluetooth or app, so I tapped the speed sensor it already has and put an accelerometer on the frame. An ESP32 reads both and sends it to Home Assistant.
+I wanted my treadmill runs in [Tracktual](https://tracktual.com), next to the workouts from my Garmin watch, with speed and incline every second. The treadmill can't send that anywhere itself, so I tapped the speed sensor it already has and put an accelerometer on the frame. An ESP32 reads both and sends it to Home Assistant.
 
 <!-- more -->
 
-The treadmill is a Sportsmaster with a blue LCD console: time, speed, incline, distance and calories. As far as I can tell it doesn't speak any protocol I could just listen to. Under the hood there is a 3 HP three-phase motor on an inverter, an incline motor, and a small power board with a harness running up to the console.
+The treadmill is a Sportsmaster with a blue LCD console: time, speed, incline, distance and calories. It has no Bluetooth and no app, and it doesn't speak any protocol I could just listen to. Under the hood there is a 3 HP three-phase motor on an inverter, an incline motor, and a small power board with a harness running up to the console.
 
 ![The treadmill console](../assets/treadmill/console.jpg)
 
-*The console. It shows everything I wanted, but there is no way to get it out.*
+*The console. It shows everything I wanted, but it has no way to send it anywhere.*
 
 ## Not decoding the console
 
@@ -163,7 +163,7 @@ The motor alone gets almost as far as a soft walking step. At 0.06 g it counted 
 
 ## Too much data in Home Assistant
 
-Once it was in Home Assistant, it sent data all the time. Every sensor published on a fixed interval, so the database was filling up with zeroes from a treadmill nobody was using. Now each value is only sent when it changes by more than a little: 0.1 km/h for speed, 0.2% for incline. When the belt stops it sends one 0, and then nothing until it starts again.
+Once it was in Home Assistant, it sent data all the time. Every sensor published on a fixed interval, so the database was filling up even when the treadmill was standing still. Now each value is only sent when it changes by more than a little: 0.1 km/h for speed, 0.2% for incline. When the belt stops it sends one 0, and then nothing until it starts again.
 
 The screen on the T-Display shows speed in large digits, with incline, the console level, cadence and distance below. It is dark until someone presses the button or the belt starts moving, and it goes dark a minute after it stops.
 
@@ -213,6 +213,6 @@ It already works well enough that I use it every time. What I still want to do i
 
 ![The underside of the treadmill deck](../assets/treadmill/under-the-deck.jpg)
 
-*This is where the sensor is going. I should probably vacuum first.*
+*This is where the sensor is going, together with the dust bunnies that have been there for years.*
 
 After that I have to measure the incline table and the step threshold again.
