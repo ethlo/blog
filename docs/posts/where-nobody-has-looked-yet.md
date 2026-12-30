@@ -3,23 +3,19 @@ date: 2018-02-05
 categories:
   - Geo
 share: assets/social/where-nobody-has-looked-yet.png
-description: "I do not like software that tracks where people are. I have started on an app that does exactly that."
+description: "I have started on an app that tracks where people are, even if I don't like software that does that. The idea came after a search for a missing person near where I grew up."
 image: assets/thumbs/where-nobody-has-looked-yet.jpg
 ---
 
 # Where nobody has looked yet
 
-I do not like software that tracks where people are. I have started on an app that does exactly that.
+I have started on an app that tracks where people are, even if I don't like software that does that. The idea came after a search for a missing person near where I grew up.
 
 <!-- more -->
 
-The idea came after a search for a missing person near where I grew up.
+In a search there are many people walking for many hours, and most of them are volunteers. They are sent out in different directions, come back, and are sent out again. In the end nobody knows exactly where they have walked.
 
-In a search, many people walk for many hours. Most of them are volunteers. They are sent out in directions, they come back and they are sent out again. What nobody has in the end is a picture of where they actually walked.
-
-That picture matters for what it does not show. Ground that has been walked ten times does not need an eleventh. What you want to know is where nobody has been. The cold spots.
-
-So the idea is simple. An app on the phone logs where you walk. Everyone in the same search shares a project, and the tracks become a heat map. The places with no heat are where to look closer. It would work for a person, a car or a boat.
+It would be useful to see where nobody has been, since there is little point in searching the same place ten times. So the app logs where you walk, and everyone in the same search shares a project. The tracks are shown together as a heat map, and then you can see which places need a closer look. It should work for a person, a car or a boat.
 
 <svg viewBox="0 0 680 250" role="img" aria-label="A grid of squares over a search area. Squares that searchers have walked through are shaded, darker for more passes. A cluster of unshaded squares is marked as a cold spot." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" fill="currentColor" opacity="0.75">A sketch of the idea. Shaded squares have been walked, darker for more passes.</text>
@@ -36,16 +32,12 @@ So the idea is simple. An app on the phone logs where you walk. Everyone in the 
 <text x="448" y="124" font-size="12" fill="currentColor" opacity="0.7">This is where to look closer.</text>
 </svg>
 
-## The part I do not like
+## Privacy
 
-It is a location tracker. It records where a person is, every few seconds, and sends it to a server. That is the kind of data I argue against collecting in every other setting.
+This is a location tracker. It records where a person is every few seconds and sends it to a server, and normally I would argue against collecting that kind of data.
 
-So how do you build that without becoming what you dislike?
+So I want people to have to choose it. You join a search by scanning a barcode, and by doing that you agree to share your location with that search. There is no account that follows you around, and the tracking is only for that project.
 
-My answer so far is that nothing happens by itself. You join one search by scanning a barcode, and by scanning it you agree to share your location with that search. There is no account that follows you around. The tracking belongs to that project and has no reason to exist outside it.
+I am not sure if that is enough. The same data also says where each of the volunteers was that night, and for how long. So it should not be very accurate, and it should be deleted when the search is over.
 
-Is that enough? I am not sure. A map of where volunteers walked is harmless in a search. The same data says where each of them was that night, and for how long. It should be coarse, and it should not live longer than the search does.
-
-I have started on it. An Android app first, since that is what I know.
-
-I hope it never gets used. I would still like it to exist.
+I have started with an Android app, since that is what I know. I hope it is never needed.

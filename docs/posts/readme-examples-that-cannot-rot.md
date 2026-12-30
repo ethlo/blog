@@ -3,20 +3,18 @@ date: 2024-02-12
 categories:
   - Java
 share: assets/social/readme-examples-that-cannot-rot.png
-description: "I change my APIs a lot. I like to work on the API and the implementation at the same time, and move things until they feel right. The README is what pays for that."
+description: "I change my APIs a lot while I work on them, and then the examples in the README are often wrong afterwards. Now the examples are tests, and the README is generated from them."
 ---
 
 # README examples that cannot rot
 
-I change my APIs a lot. I like to work on the API and the implementation at the same time, and move things until they feel right. The README is what pays for that.
+I change my APIs a lot while I work on them, and then the examples in the README are often wrong afterwards. Now the examples are tests, and the README is generated from them.
 
 <!-- more -->
 
-An example in a README is code that no compiler sees. Rename a method and the tests fail, the build fails, and the README says nothing. It keeps showing the old name to everyone who visits, and those are the people who know the least about the library and trust the README the most.
+When I rename a method the compiler finds everything that uses it, but not the examples in the README. So it still shows the old name, and it is mostly read by people who don't know the library yet. I have released wrong examples that way. I could try to be more careful, but I know myself well enough to not rely on that.
 
-I have shipped wrong examples that way. The honest fix is to be more careful, and I know myself well enough to not rely on that.
-
-So the examples are now tests. They live in a package under `src/test/java`, they compile and they run. [source-extractor-maven-plugin](https://github.com/ethlo/source-extractor-maven-plugin) reads those files at build time, takes the body of each method, and puts it into the README through a template.
+The examples are now in a package under `src/test/java`, so they are compiled and run like the other tests. [source-extractor-maven-plugin](https://github.com/ethlo/source-extractor-maven-plugin) reads those files during the build, takes the body of each method, and puts it into the README with a template.
 
 ```java
 /**
@@ -31,14 +29,12 @@ void parseRfc3339()
 }
 ```
 
-The method name becomes the heading, the Javadoc becomes the description, and the body becomes the code block, with a link to the line in the source. The README in the repository root is generated, and the one I edit is a template.
+The method name is used as the heading, the Javadoc as the description, and the body as the code block, with a link to the line in the source. The README in the root of the repository is generated, so I edit a template instead.
 
-It took three days from the first commit to a release, and [itu](https://github.com/ethlo/itu) had its README rebuilt from it the same week.
+It took three days from the first commit to a release, and [itu](https://github.com/ethlo/itu) got its README generated with it the same week.
 
-## What it does to the examples
+## Limitations
 
-There is a cost. An example written as a test looks like a test. It has assertions in it, and it shows what the library returns by asserting it, where a hand-written example would have a comment. Some of mine read a bit stiff now.
+The examples look like tests, because that is what they are. They use assertions to show what the library returns, and if I wrote them by hand I would have used a comment. So some of them are a bit stiff to read, but I prefer that to examples that are wrong.
 
-It is also opinionated. It does one thing, in the way I wanted it, with Maven.
-
-I will take stiff and correct.
+It only works with Maven, and it does it the way I wanted it for my own projects.

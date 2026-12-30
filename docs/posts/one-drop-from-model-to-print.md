@@ -4,18 +4,18 @@ categories:
   - 3D printing
 share: assets/social/one-drop-from-model-to-print.png
 image: assets/thumbs/one-drop-from-model-to-print.jpg
-description: "I wanted printing to be as simple as dropping a file on a page. To get there I had to make every decision the slicer normally asks about, once, on behalf of someone who does not want to be asked.…"
+description: "I wanted to print by just dropping a file on a web page, without having to look at all the settings in the slicer. So I made printdrop."
 ---
 
 # One drop from model to print
 
-I wanted printing to be as simple as dropping a file on a page. To get there I had to make every decision the slicer normally asks about, once, on behalf of someone who does not want to be asked. That someone is me.
+I wanted to print by just dropping a file on a web page, without having to look at all the settings in the slicer. So I made printdrop.
 
 <!-- more -->
 
-A slicer has hundreds of settings. I understand a fair share of them, and I do not want to see them when I print a cable clip. What I want to say is: this model, PETG, go.
+A slicer has hundreds of settings. I know what a fair share of them do, but I don't want to see them when I am printing a cable clip. I just want to choose the model and the material and start.
 
-So printdrop is a web page with a drop zone. Drop an STL or a 3MF. It slices headless with OrcaSlicer, picks the CFS slot that holds the right material, checks the printer and starts the print. That is the whole user interface for the normal case.
+In printdrop you drop an STL or a 3MF on the page. It slices it with OrcaSlicer in the background, finds the CFS slot with the right material, checks the printer and starts the print.
 
 ![printdrop with a model dropped, a filament chosen and one Print button](../assets/printdrop/ready.png)
 
@@ -25,30 +25,30 @@ So printdrop is a web page with a drop zone. Drop an STL or a 3MF. It slices hea
 curl -F file=@part.stl -F material=PETG -F slot=auto http://printer-host/api/jobs
 ```
 
-The simple page hides a lot of opinions. Which profile, which layer height, whether the bed is warm enough to skip part of the start routine. I decided that the bed counts as warm if it is within 10 °C of the target, or the last print ended less than 20 minutes ago. Is that right? It is right for me, most of the time, and that is the trade. One decision made well enough is worth more to me than a setting.
+I had to make some choices in advance, such as which profile and layer height to use, and when the bed is warm enough to skip a part of the start routine. I use the bed as warm if it is within 10 °C of the target, or if the last print ended less than 20 minutes ago. It works for me most of the time, and I prefer that to having another setting.
 
 ## The first print
 
-The first print went fine for 99% of the way and then stopped. It sat there, paused, with the nozzle held at 140 °C.
+The first print went fine until 99%, and then it paused with the nozzle at 140 °C.
 
-The cause was almost funny. At the end of a print, the printer cuts the filament and pulls it back into the CFS. The filament sensor saw the filament go away and did what it is there to do. It reported a runout and paused the print, at the last line of it.
+At the end of a print the printer cuts the filament and pulls it back into the CFS. The filament sensor saw that the filament was gone, so it reported a runout and paused the print. This was at the very last line.
 
-So the end macro now turns the sensor off before the cut, and it is on during the print, where a real runout should still pause.
+I changed the end macro so it turns off the sensor before the cut. It is still on during the print, so it will pause if the filament really runs out.
 
-That one mistake says something about the whole idea. Everything I hide from the page I have to get right in the macros, since nobody is looking at a setting that would have shown the problem.
+When I hide the settings I have to be more careful with the macros, since there is nothing on the page that shows a problem like this.
 
 ## Where the time goes
 
-A short print on this printer is mostly not printing. It heats, homes, cleans the nozzle, loads filament and purges. So the start macro heats bed, nozzle and chamber at the same time and homes once. The end macro leaves the filament in the toolhead by default, and the next print with the same slot skips a load of about 70 seconds.
+For a short print most of the time is not spent on printing. The printer has to heat, home, clean the nozzle, load filament and purge. The start macro now heats the bed, nozzle and chamber at the same time, and only homes once. The end macro leaves the filament in the toolhead, so the next print with the same slot doesn't have to load it again. That saves about 70 seconds.
 
-The macros print a marker at each phase, and the page shows a bar per job with the seconds for each. I did that before optimising anything, so I would know what was worth doing.
+The macros print a marker for each phase, and the page shows how many seconds each of them took. I made this first, so I could see what was worth improving.
 
 ![printdrop while a print is running](../assets/printdrop/printing.png)
 
 *While it prints.*
 
-## What it checks before the nozzle moves
+## What it checks first
 
-Klipper must be ready, the macros must be present and the printer must be idle. If the macros are gone, which a firmware update can do, it puts them back, but only when the printer is idle.
+Klipper must be ready, the macros must be there and the printer must be idle. A firmware update can remove the macros, and then printdrop puts them back, but only when the printer is idle.
 
-It is a tool for one printer and one person. Anything else it refuses, which is why it is simple.
+I made it for one printer and one person, so it doesn't support anything else.

@@ -4,28 +4,28 @@ draft: true
 categories:
   - 3D printing
 share: assets/social/k2-camera-answers-and-sends-nothing.png
-description: "The Creality K2 Pro is good hardware with cheap software on it. The camera is where I ran into that."
+description: "I wanted to show the camera on my Creality K2 Pro in my own print page, without using the Creality cloud. It took two weeks before I got a picture, because the printer always answers OK, even when it can't use what you send."
 ---
 
 # The K2 camera answers every offer and then sends nothing
 
-The Creality K2 Pro is good hardware with cheap software on it. The camera is where I ran into that.
+I wanted to show the camera on my Creality K2 Pro in my own print page, without using the Creality cloud. It took two weeks before I got a picture, because the printer always answers OK, even when it can't use what you send.
 
 <!-- more -->
 
-I wanted the camera in my own print page, without the Creality cloud. The printer has a local stream over WebRTC, and the signalling is as simple as it gets: one POST with the offer as base64 JSON, and the answer comes back the same way. None of it is documented.
+The printer has a local stream over WebRTC, but it is not documented. You send one POST with the offer as base64 JSON, and get the answer back the same way.
 
-On 1 November I had an answer, a negotiated H264 track and no frames. ICE completed on my side, and the DTLS ClientHello got no reply. Chrome and aiortc failed the same way. Meanwhile Creality's phone app showed video through the cloud.
+On 1 November I got an answer and an H264 track, but no frames. ICE completed on my side, but there was no reply to the DTLS ClientHello. It was the same with Chrome and aiortc. In Creality's phone app the video worked, through the cloud.
 
-I tried the token-protected endpoint on 443, `sendrecv` instead of `recvonly`, a LAN-only candidate, and waiting 170 seconds in case the start was slow. Every attempt got a 200 and a valid answer, and then nothing. The printer never says no.
+I tried the endpoint on 443 that needs a token, `sendrecv` instead of `recvonly`, only LAN candidates, and waiting for 170 seconds in case it was slow to start. I got a 200 and a valid answer every time, but never any video.
 
-So I parked it behind a flag and blamed the firmware. That was wrong, but only half wrong.
+So I put it behind a flag and assumed it was the firmware. That was only half right.
 
-## The stream was there all along
+## What was wrong with my offer
 
-Creality Print for Linux shows the local video on the same firmware. So my offer was the problem. I captured its traffic with tcpdump and compared.
+Later I saw that Creality Print for Linux could show the local video with the same firmware, so there had to be something wrong with my offer. I captured the traffic with tcpdump and compared them.
 
-The printer wants the ICE candidates as the last lines of the SDP, after `ice-ufrag` and `ice-pwd`, numbered and with a generation. Browsers and aiortc put them earlier. That is valid, and the printer then never learns where to send. This is what a browser sends:
+The printer wants the ICE candidates as the last lines of the SDP, after `ice-ufrag` and `ice-pwd`, with a number and a generation. Browsers and aiortc put them earlier. That is also valid, but then the printer doesn't find them, and it doesn't know where to send the video. This is what a browser sends:
 
 ```text
 m=video 9 UDP/TLS/RTP/SAVPF 96
@@ -36,7 +36,7 @@ a=ice-pwd:...
 a=rtpmap:96 H264/90000
 ```
 
-And this is what the printer reads:
+And this is what the printer can read:
 
 ```text
 m=video 9 UDP/TLS/RTP/SAVPF 96
@@ -47,9 +47,9 @@ a=rtpmap:96 H264/90000
 a=candidate:0 1 udp 2113937151 192.0.2.10 51234 typ host generation 0
 ```
 
-It also wants RSA cipher suites in the DTLS handshake, since its certificate is RSA. aiortc only offers ECDSA, so the handshake dies with alert 40. And it cannot look up the `something.local` names browsers hide their address behind, so I swap in the address the request came from.
+There were two more problems. The certificate in the printer is RSA, so it needs RSA cipher suites in the DTLS handshake. aiortc only offers ECDSA, so the handshake fails with alert 40. Browsers also hide their address behind a `something.local` name that the printer can't look up, so I replace it with the address the request came from.
 
-The whole rewrite of the offer is this:
+This is the code that changes the offer:
 
 ```python
 def fix_offer(sdp: str, client_ip: str | None = None) -> str:
@@ -64,16 +64,16 @@ def fix_offer(sdp: str, client_ip: str | None = None) -> str:
     return "\r\n".join(rest) + "\r\n"
 ```
 
-The answer needs fixing too. The printer answers with a payload type it was never offered, and splits the H264 `fmtp` over two lines. aiortc keeps the last line, loses `packetization-mode=1` and finds no common codec.
+I had to change the answer as well. The printer uses a payload type that was not in the offer, and it splits the H264 `fmtp` over two lines. aiortc only keeps the last line, so it loses `packetization-mode=1` and doesn't find a common codec.
 
-One part was on my side. aiortc 1.10.1 never decoded the stream. 1.16.0 does, and the first frame arrives after about 6 seconds.
+One of the problems was on my side. aiortc 1.10.1 could not decode the stream, but 1.16.0 can. The first frame comes after about 6 seconds.
 
-## Cheap software
+## The software
 
-This looks like a WebRTC stack that was tested against one client, their own, and shipped when that worked. It reads the SDP in the order their client writes it. It is not a parser so much as an expectation.
+It looks like they have only tested this with their own client, and it only works if you write the SDP the same way as they do.
 
-I can live with that. What kept it parked for two weeks is the 200. An offer the printer cannot use gets the same friendly answer as one it can, so every wrong guess looks like a right one. One error message would have made this an evening.
+I can live with that, but it should not return 200 when it can't use the offer. If it had given me an error message, I would have needed an evening and not two weeks.
 
-The annoying part is that the camera is fine, and so is the rest of the machine. Somebody did careful work on the hardware. Then the software got whatever time was left.
+The camera is good, and so is the rest of the hardware. It is annoying that they didn't spend more time on the software.
 
-Tested on one K2 Pro on firmware 1.1.8.3. Not on the K1 or the K2 Plus. The direct path only works where the browser can reach the printer, so through a tunnel I relay the frames as MJPEG at about 5 fps instead.
+I have only tested this on one K2 Pro with firmware 1.1.8.3, and not on the K1 or the K2 Plus. The browser must also be able to reach the printer directly. When I use it through a tunnel, I send the frames as MJPEG at about 5 fps instead.

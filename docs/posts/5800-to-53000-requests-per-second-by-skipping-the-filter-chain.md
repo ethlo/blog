@@ -5,17 +5,17 @@ categories:
   - Spring
   - Performance
 share: assets/social/5800-to-53000-requests-per-second-by-skipping-the-filter-chain.png
-description: "I made a Spring endpoint nine times faster this week. The way I did it is by skipping most of what Spring does to keep you safe."
+description: "I made a Spring endpoint nine times faster this week, by skipping most of the filters. That includes the security filters, so you have to be careful with it."
 image: assets/thumbs/5800-to-53000-requests-per-second-by-skipping-the-filter-chain.jpg
 ---
 
 # 5,800 to 53,000 req/s by skipping the filter chain
 
-I made a Spring endpoint nine times faster this week. The way I did it is by skipping most of what Spring does to keep you safe.
+I made a Spring endpoint nine times faster this week, by skipping most of the filters. That includes the security filters, so you have to be careful with it.
 
 <!-- more -->
 
-A minimal echo endpoint on the standard Spring MVC path gave 5,800 requests per second. The same endpoint on my fast path gave 53,000. The numbers are from a real application with several hundred mappings, not from a hello world project.
+A minimal echo endpoint with standard Spring MVC gave 5,800 requests per second. The same endpoint with my fast path gave 53,000. I measured it in a real application with several hundred mappings.
 
 <svg viewBox="0 0 680 98" role="img" aria-label="Echo endpoint, requests per second. Higher is better." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" text-anchor="start" fill="currentColor" opacity="0.75">Echo endpoint, requests per second. Higher is better.</text>
@@ -27,11 +27,11 @@ A minimal echo endpoint on the standard Spring MVC path gave 5,800 requests per 
 <text x="578.0" y="79" font-size="13" text-anchor="start" fill="currentColor">53,000</text>
 </svg>
 
-So for a simple endpoint, about nine tenths of the request is spent before your code runs. The request goes through every servlet filter, the security filter chain parses the same path again for each pattern it holds, and then the `DispatcherServlet` finds the handler. With hundreds of mappings and a long list of security patterns, that work is far larger than an echo.
+So for a simple endpoint, about nine tenths of the time is spent before your code runs. The request goes through every servlet filter. The security filter chain parses the same path again for each pattern it has, and then the `DispatcherServlet` has to find the handler. With hundreds of mappings and a long list of security patterns this takes a lot more time than the echo itself.
 
 ## What the library does
 
-[spring-mvc-fastpath](https://github.com/ethlo/spring-mvc-fastpath) is a Spring Boot starter. You mark the hot endpoints:
+[spring-mvc-fastpath](https://github.com/ethlo/spring-mvc-fastpath) is a Spring Boot starter. You mark the endpoints that need to be fast:
 
 ```java
 @MvcAccelerator
@@ -42,7 +42,7 @@ public String echo(@RequestParam String value)
 }
 ```
 
-Requests to those take a short route past the `DispatcherServlet`, and run only the filters you list:
+These requests don't go through the `DispatcherServlet`, and they only run the filters you list:
 
 ```yaml
 mvc:
@@ -54,14 +54,12 @@ mvc:
         - com.example.filters.MyCustomLoggingFilter
 ```
 
-There is also a request matcher that caches the parsed path for the length of one request, so the security chain does not parse it again for every pattern. That one is safe to use by itself.
+There is also a request matcher that caches the parsed path during a request, so the security chain doesn't have to parse it again for every pattern. You can use that one by itself, and it is safe.
 
-## A shortcut around security
+## Security
 
-I am normally the one who says no to shortcuts around security. This library is a shortcut around security, and the first thing in its README is a warning.
+If you don't list a filter it does not run. So if you forget the one that does authentication, the endpoint is open, and you will not get any warning. This is the first thing in the README. `fail-if-filter-missing` is on by default, so the application will not start if there is a typo in a class name, but it can't help you if you forget the filter altogether.
 
-A filter you did not list does not run. If that filter was the one doing authentication, the endpoint is open, and nothing will tell you. That is why `fail-if-filter-missing` is on by default, so a typo in a class name stops the application at startup. It does not help if you forget the filter altogether.
+I normally say no to shortcuts around security, and this is one. For most endpoints it is not worth it. If the handler does a database call, the time spent in the framework is only a small part of the request. It is for the few endpoints that are called all the time and do almost nothing.
 
-For most endpoints it is not worth it. Once the handler does a database call, the framework overhead is a small part of the request and the gain goes away. It pays off for the few endpoints that are hit all the time and do almost nothing.
-
-It is not in production with us. I am not sure it should be.
+We don't use it in production, and I am not sure we should.

@@ -4,26 +4,24 @@ categories:
   - Java
   - Spring
 share: assets/social/springs-transaction-aware-cache-has-a-massive-flaw.png
-description: "Spring has a decorator that keeps your cache honest when a transaction rolls back. It does that by lying to you until the transaction is over."
+description: "Spring's TransactionAwareCacheDecorator holds back cache writes until commit, also from your own transaction. So you can write a value, read it back, and get the old one."
 image: assets/thumbs/springs-transaction-aware-cache-has-a-massive-flaw.jpg
 ---
 
 # Spring's transaction-aware cache has a massive flaw
 
-Spring has a decorator that keeps your cache honest when a transaction rolls back. It does that by lying to you until the transaction is over.
+Spring has a decorator that makes sure the cache is not updated if the transaction is rolled back. The problem is that you can't see your own changes either, before the transaction is committed.
 
 <!-- more -->
 
-The idea is sound. If you write to a cache inside a transaction and the transaction rolls back, the cache holds a value that never existed in the database. So `TransactionAwareCacheDecorator` holds the write back until commit.
-
-The problem is that it holds it back from you as well.
+I understand why it is there. If you write to a cache inside a transaction and it is rolled back, the cache has a value that never existed in the database. So `TransactionAwareCacheDecorator` waits with the write until commit. But then this happens:
 
 ```java
 cache.put("foo", "bar");
 cache.get("foo");   // null, until the transaction has committed
 ```
 
-That one you notice. The other case is worse. The key already had a value, you update it, and every read for the rest of the transaction gives you the old one. There is no error and nothing in the log. Writing data and then reading it back gives you what was there before you wrote. I cannot think of a case where anyone wants that.
+That one is quite easy to discover. It is worse if the key already had a value. Then you update it, and for the rest of the transaction you still get the old one. There is no error and nothing in the log. I can't think of a case where anyone wants that.
 
 <svg viewBox="0 0 680 142" role="img" aria-label="Timeline of put, get, commit and get. Spring returns the old value before commit, the replacement returns the new one." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" text-anchor="start" fill="currentColor" opacity="0.75">One transaction, with the key already cached as “old”.</text>
@@ -45,13 +43,13 @@ That one you notice. The other case is worse. The key already had a value, you u
 <text x="620" y="130" font-size="14" text-anchor="middle" fill="#4f8cff">new</text>
 </svg>
 
-So you turn on the safe option, and your code starts acting on stale data. Or it misses the cache every time and goes to the database, and the cache you added for speed does nothing in the place where you do most of the work.
+So your code may use old data without knowing it. Or if there was no value in the cache, every read goes to the database until commit, and then you don't get much help from the cache.
 
-The name says transaction aware, and I took that to mean what I wanted it to mean.
+The name says transaction aware, so I expected it to handle this.
 
 ## What I did instead
 
-[spring-tx-cache-decorator](https://github.com/ethlo/spring-tx-cache-decorator) keeps a transient cache for the length of the transaction. Reads look there first, then in the real cache. On commit the transient values are merged into the real cache. On rollback they are thrown away. The same goes for `evict` and `clear`: you see your own changes, and nobody else does until commit.
+[spring-tx-cache-decorator](https://github.com/ethlo/spring-tx-cache-decorator) has a temporary cache for each transaction. It looks there first when you read, and then in the real cache. On commit the values are copied to the real cache, and on rollback they are thrown away. It is the same for `evict` and `clear`, so you see your own changes, but nobody else does until commit.
 
 ```java
 final Cache myCache = myCacheManager.getCache("my-cache");
@@ -81,14 +79,12 @@ public void testInvokePutInsideTransactionWithRollback()
 }
 ```
 
-Knowing where the transaction starts and ends gave me one more thing. A value read from a remote cache can be kept in the transient one, so the second read in the same transaction costs a map lookup and no round trip. That is the `cacheCacheResult` flag. It is off by default, since it only helps when the same key is read more than once.
+There is also a flag called `cacheCacheResult`. With that on, values that are read from the real cache are also kept in the temporary one. If you use a remote cache, the second read in the same transaction is then just a map lookup. It is off by default, since it only helps if you read the same key more than once.
 
 ## It is not a transactional cache
 
-I should be careful here, since I just complained about a name that promises too much. This does not make your cache transactional. It only stops the real cache from being filled before commit. Isolation is roughly read committed: when another transaction commits a change, you see it at once. There is no locking, and two transactions that write the same key both win, in commit order.
+This does not make the cache transactional, it only makes sure that nothing is written to the real cache before commit. The isolation is roughly read committed, so when another transaction commits a change you will see it at once. There is no locking. If two transactions write the same key, both are written, in the order they commit.
 
 ## Why not fix it in Spring?
 
-It has been reported, as [issue 17353](https://github.com/spring-projects/spring-framework/issues/17353). I assume the behaviour is kept for compatibility. A decorator of my own was quicker than waiting.
-
-It still surprises me that this is the default.
+It has been reported as [issue 17353](https://github.com/spring-projects/spring-framework/issues/17353). I assume they keep it like this for compatibility, and it was quicker to write my own than to wait. I am still surprised that this is the default.

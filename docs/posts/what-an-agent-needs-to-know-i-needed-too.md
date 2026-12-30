@@ -4,56 +4,56 @@ categories:
   - AI
 share: assets/social/what-an-agent-needs-to-know-i-needed-too.png
 image: assets/thumbs/what-an-agent-needs-to-know-i-needed-too.jpg
-description: "I built a page to give an AI agent the context it needs for my work. The page turned out to be useful with no agent at all."
+description: "I made a page that collects everything an AI agent needs to know to help me at work. I find it useful myself as well, also without the agent."
 ---
 
 # What an agent needs to know, I needed too
 
-I built a page to give an AI agent the context it needs for my work. The page turned out to be useful with no agent at all.
+I made a page that collects everything an AI agent needs to know to help me at work. I find it useful myself as well, also without the agent.
 
 <!-- more -->
 
-An agent that is going to help with a pull request needs to know things. Which PR, what the ticket says, who is waiting for whom, what the reviewer asked for last. A person on the team has that in their head, or thinks so. An agent has nothing, so you have to collect it and lay it out.
+If an agent is going to help with a pull request, it needs to know which PR it is, what the ticket says, who is waiting for whom, and what the reviewer asked for last. People on the team mostly know this already, but the agent doesn't, so I had to collect it.
 
-[Clearsky](https://clearsky.ethlo.com) is what came out of that. It is one local page with reviews, my PRs, tickets, mentions, today's meetings and a stand-up summary, and a coding agent in a sandbox next to it. It runs on 127.0.0.1 with the logins the machine already has. There are no tokens to make and no server.
+That became [Clearsky](https://clearsky.ethlo.com). It is a local page with reviews, my PRs, tickets, mentions, today's meetings and a stand-up summary. There is also a coding agent that runs in a sandbox. It runs on 127.0.0.1 and uses the logins that are already on the machine, so there is no server and you don't have to create any tokens.
 
 ![The Clearsky work list with made-up data, grouped by what needs you, your tickets and what you are waiting on](../assets/clearsky/work.png)
 
 *The work list. The data is made up, as in all the screenshots here.*
 
-## Whose move is it?
+## What needs me
 
-To hand work to an agent I had to answer a question I had never answered for myself. What does "needs me" mean?
+I had to decide what "needs me" means, and I had never really thought about that before.
 
-A review request does. A PR of mine with new comments does. A PR of mine that waits for someone else does not, and it should not sit in the same list. A bot is not a reviewer. A thread where I answered last is not mine any more.
+A review request needs me, and so does one of my own PRs if it has new comments. If my PR is waiting for someone else it should not be in the same list. Comments from a bot don't count as a review, and if I was the last one to answer in a thread, it is not my turn.
 
-Those are small rules. Written down, they turn five browser tabs into one list, sorted by whose move it is. Each row says the next step: review it, read the new commits, fix the failing checks, reply.
+With these rules I get one list, and before I had to look in five browser tabs. Each row also shows what I have to do next, for example review it, read the new commits, fix the failing checks or reply.
 
-The stand-up is the same idea. An agent that should summarise my day needs to know what I did: PRs opened and reviewed, tickets moved, commits. Once that is collected, the summary is mostly there before any model has seen it.
+It is the same with the stand-up. To make a summary of my day, the agent needs to know which PRs I opened and reviewed, which tickets I moved and what I committed. When all of that is collected, most of the summary is already there.
 
 ![A stand-up summary built from PRs, tickets and commits, with made-up data](../assets/clearsky/standup.webp)
 
-*Yesterday, from what actually happened.*
+*A stand-up summary for yesterday.*
 
-I think that is the general point. Preparing information for an AI process means making it explicit, complete and in one place. That is good for the AI. It is also what a new colleague needs, and what I need on a Monday. We just never do it for people, since people cope.
+A new colleague would need the same information, and I need it myself on a Monday. But we don't usually make it for people, since they manage without.
 
 ## The agent
 
-The chat runs GitHub Copilot CLI or Claude Code, in my clone of the repo, with the PR or ticket attached.
+The chat uses GitHub Copilot CLI or Claude Code. It runs in my clone of the repo, and it gets the PR or ticket.
 
 ![An agent chat that fixes review comments, runs the tests as a background job, reviews its own change and pushes](../assets/clearsky/copilot.webp)
 
 *A chat on a PR.*
 
-I did not want to judge shell commands one by one. So Clearsky does not try. The agent runs in a sandbox that keeps it to my folders and a list of hosts, and a few doors lead out. Reading goes through. A push, a ticket change or a new host waits until I click Allow. My GitHub login never enters the sandbox.
+I didn't want to approve every shell command, so the agent runs in a sandbox. It can only use my folders and a list of hosts. It is allowed to read, but if it wants to push, change a ticket or use a new host, it has to wait until I click Allow. It never gets access to my GitHub login.
 
-Clearsky itself only reads. It never replies, merges or marks anything as read.
+Clearsky itself only reads, so it never replies, merges or marks anything as read.
 
-The chat is useful. The list is what I would keep if I had to choose.
+I use the chat, but if I could only keep one of them it would be the list.
 
 ## Try it
 
-It needs Node 22 and git, and nothing else. `clearsky try` shows it with made-up data, so you can look around before you log in to anything.
+You need Node 22 and git. `clearsky try` starts it with made-up data, so you can look at it before you log in to anything.
 
 ```sh
 git clone https://github.com/ethlo/clearsky

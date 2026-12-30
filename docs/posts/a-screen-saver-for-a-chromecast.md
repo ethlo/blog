@@ -3,18 +3,18 @@ date: 2015-07-28
 categories:
   - Home
 share: assets/social/a-screen-saver-for-a-chromecast.png
-description: "I have a plasma TV and a Chromecast, and they do not like each other."
+description: "I have a plasma TV and a Chromecast, and a plasma doesn't like images that stand still. So I wrote a small script that works as a screen saver."
 ---
 
 # A screen saver for a Chromecast, to save a plasma TV
 
-I have a plasma TV and a Chromecast, and they do not like each other.
+I have a plasma TV and a Chromecast, and a plasma doesn't like images that stand still. So I wrote a small script that works as a screen saver.
 
 <!-- more -->
 
-When nothing is playing, the Chromecast goes to Backdrop mode. It shows nice photos, and on top of them a clock and some text that never move. A plasma is not very happy about non-moving images over time. The same goes for a paused programme that someone forgot.
+When nothing is playing, the Chromecast goes to Backdrop mode. It shows nice photos, but there is a clock and some text on top of them that never move, and over time that is not good for a plasma. It is the same if someone pauses a programme and forgets about it.
 
-There is no setting to turn it off. For a device that is made to sit on a TV all day, that is a strange thing to leave out. So I wrote a small Python script that watches the Chromecast. When it has been in Backdrop, or idle or paused, for too long, the script starts the default player with something random from a list of media URLs. When someone starts to watch something, it gets out of the way.
+There is no setting to turn it off, which I find strange for a device that is connected to a TV all day. So I wrote a Python script that watches the Chromecast. When it has been in Backdrop, idle or paused for too long, the script starts the default player with something random from a list of media URLs. It stops when someone starts to watch something.
 
 ```text
 21:35:23 - Dicovered chromecast devices: ['LivingRoom']
@@ -24,8 +24,8 @@ There is no setting to turn it off. For a device that is made to sit on a TV all
 21:41:43 - Current application has been idle too long, starting screensaver
 ```
 
-It works with the default media player, NRK TV and TV 2 Sumo. It does not work with Netflix or HBO Nordic. Their media status cannot be read, so the script cannot tell a paused film from a playing one, and I would rather have burn-in than a screen saver in the middle of a film.
+It works with the default media player, NRK TV and TV 2 Sumo. It does not work with Netflix or HBO Nordic, because the script can't read their media status. Then it doesn't know if a film is paused or playing, and I don't want a screen saver to start in the middle of a film.
 
-It is [castsaver](https://github.com/ethlo/castsaver), built on PyChromecast, which did all the hard work. Not the cleanest code I have written. I spent an evening on a script to protect a TV from a 35 dollar gadget, and I am fine with that.
+The code is in [castsaver](https://github.com/ethlo/castsaver). It uses PyChromecast, which does most of the work. It is not the cleanest code I have written, but it only took an evening.
 
 *Update, November 2026: it ran for a couple of years.*

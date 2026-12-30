@@ -3,33 +3,31 @@ date: 2026-11-09
 categories:
   - AI
 share: assets/social/rules-that-make-an-ai-agent-useful-on-side-projects.png
-description: "I have more side projects moving now than I ever had, since an AI agent does most of the typing. For a while I also had more things that did not work than I ever had."
+description: "I have more side projects going now than ever before, since an AI agent does most of the typing. For a while I also had more things that didn't work, so I had to make some rules."
 ---
 
 # Rules that make an AI agent useful on side projects
 
-I have more side projects moving now than I ever had, since an AI agent does most of the typing. For a while I also had more things that did not work than I ever had.
+I have more side projects going now than ever before, since an AI agent does most of the typing. For a while I also had more things that didn't work, so I had to make some rules.
 
 <!-- more -->
 
-The agent is fast and it is confident. It tells you a thing is built, and it is, in the sense that the code exists. Whether it runs is another matter.
+The agent is fast, and it always sounds sure. It will tell you that something is done when the code is written, even if nobody has tried to run it.
 
-So the projects have rules now. They are not clever. Most of them are what I would tell a new developer in the first week.
+Most of the rules are the same as I would give a new developer in the first week.
 
-**Never claim something is built unless it was run.** This is the first one and the one that changed the most. "Done" has to come with what was run and what came out. A test that only prints a number is not a test.
+The first one is that it can't say something is done unless it has been run. It has to show me what it ran and what the result was, and a test that only prints a number doesn't count. This is the rule that made the biggest difference.
 
-**Decisions are written down, with the reason.** One file per decision, dated. The game project has 84 of them. The agent starts every session without memory, so without these it will propose the idea I rejected last week, with the same good arguments.
+All decisions are written down with a date and the reason, in one file each. The game project has 84 of them. The agent doesn't remember anything from the last session, so without these it will suggest the same thing I said no to last week, with the same good arguments.
 
-**Findings go in a dated file.** What was tried, what came out, kept or not. This includes the dead ends, and those are the most valuable. The same project has 202 experiment notes.
+It also has to write down what it has tried, what the result was, and if we kept it. I find the things that didn't work the most useful. There are 202 of these notes in the same project.
 
-**A design note is history.** It says how we got here. It is read for the why and never as a description of the code as it is now.
+The design notes are only used as history. They explain why something was made the way it was, but the code may have changed since then, so the agent should not use them as documentation.
 
-**One command builds it and one command tests it**, and both are in the file the agent reads first.
+There should also be one command to build the project and one to test it, and both are in the file the agent reads first.
 
-## None of this is about AI
+## This is not new
 
-Decision records, a lab notebook and "it is not done until it runs" are things I have known for a long time. I have also skipped them on my own projects for just as long, since I was the only one there and I remembered.
+I have known about decision records and lab notebooks for a long time, and that you have to run something before you say it is done. But I have usually skipped it on my own projects, since I was the only one there and I could remember it.
 
-The agent does not remember, so I had to write it down. And now my side projects are better documented than a good part of what I have been paid to build.
-
-That is a bit embarrassing.
+The agent can't remember, so I had to start writing it down. Now my side projects are better documented than a good part of what I have been paid to build, and that is a bit embarrassing.

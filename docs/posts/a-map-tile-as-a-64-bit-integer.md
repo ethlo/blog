@@ -4,19 +4,19 @@ categories:
   - Java
   - Geo
 share: assets/social/a-map-tile-as-a-64-bit-integer.png
-description: "I want to know where users are, and I do not want to know where users are."
+description: "I would like to know roughly where the users are, but I don't want to store exactly where they are. A quadkey is a good way to do that."
 image: assets/thumbs/a-map-tile-as-a-64-bit-integer.jpg
 ---
 
 # A map tile as a 64-bit integer
 
-I want to know where users are, and I do not want to know where users are.
+I would like to know roughly where the users are, but I don't want to store exactly where they are. A quadkey is a good way to do that.
 
 <!-- more -->
 
-Both are true. Aggregates by area are useful: how many, where, when. An exact position per user is a liability. It is sensitive, and once it is stored it has to be protected for as long as it exists.
+It is useful to know how many users there are in an area, and when. But an exact position for each user is sensitive, and if you store it you also have to protect it for as long as you have it.
 
-A quadkey solves most of this. It comes from the Bing Maps tile system. The world is one square, split in four, and each of those in four again. Every split adds one digit from 0 to 3, so a position at zoom level 18 is a string of 18 digits:
+The quadkey comes from the Bing Maps tile system. The world is one square that is split in four, and each of those is split in four again, and so on. Every split adds a digit from 0 to 3, so a position at zoom level 18 is a string of 18 digits:
 
 <svg viewBox="0 0 680 290" role="img" aria-label="A square split in four three times, with tile 213 marked" style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" text-anchor="start" fill="currentColor" opacity="0.75">Each split adds one digit. The tile 213 is inside 21, which is inside 2.</text>
@@ -59,17 +59,15 @@ qk.getAsString();                    // "032010110132031203"
 qk.getAsLong();                      // 15104861027
 ```
 
-Two things follow from how it is built.
-
-A tile's key is a prefix of every tile inside it. So "is this point inside that square" is a prefix check, and on the integer form it is plain arithmetic. That makes it a good database index. A range scan on one indexed column finds everything in an area, with no spatial extension.
+The key of a tile is also the start of the key for every tile inside it. So to check if a point is inside a square you only have to compare the prefix, and with the integer version that is simple arithmetic. It also works well as a database index. You can find everything in an area with a range scan on one indexed column, and you don't need a spatial extension.
 
 ```java
 QuadKey qk = new QuadKey(c1, 16);
 qk.contains(c2);                     // true
 ```
 
-And the precision is something you choose. Cut the key at a lower zoom level and the position becomes a square of a few hundred meters, or a few kilometers. You store the square. The exact position is never written down, so it cannot leak later.
+You can also choose how accurate it should be. If you cut the key at a lower zoom level, the position becomes a square of a few hundred meters, or a few kilometers. Then you only store the square, so the exact position can't leak later.
 
-That is the part I like. It is not anonymisation, and I will not call it that. A square with one person in it is still that person. But it lets me decide the resolution up front, and keep what the aggregate needs and no more.
+This is not the same as making it anonymous. If there is only one person in a square, it is still that person. But I can decide the accuracy before I store anything, and keep only what I need.
 
-[jquad](https://github.com/ethlo/jquad) is a small Java library for this. Each digit takes 2 bits, so a key fits in a 64-bit integer with room to spare.
+[jquad](https://github.com/ethlo/jquad) is a small Java library for this. Each digit takes 2 bits, so the key fits in a 64-bit integer.

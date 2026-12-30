@@ -4,38 +4,38 @@ categories:
   - House
 share: assets/social/balanced-ventilation-in-a-house-from-2000.png
 image: assets/thumbs/balanced-ventilation-in-a-house-from-2000.jpg
-description: "I spent a month putting balanced ventilation into our house, and I made the job about twice as big as it needed to be. On purpose."
+description: "I spent a month putting balanced ventilation into our house. I chose to make the job about twice as big as it had to be, with both supply and extract in most rooms."
 ---
 
 # Balanced ventilation in a house from 2000, with no visible ducts
 
-I spent a month putting balanced ventilation into our house, and I made the job about twice as big as it needed to be. On purpose.
+I spent a month putting balanced ventilation into our house. I chose to make the job about twice as big as it had to be, with both supply and extract in most rooms.
 
 <!-- more -->
 
-The house is from 2000. It is tight enough that air does not leak in by itself, and it had no real ventilation. That is the worst of both. A tight house is what you want for the heating bill, and then you sit in the same air all winter.
+The house is from 2000. It is so tight that very little air leaks in, and it had no real ventilation. This is good for the heating bill, but you sit in the same air all winter.
 
-We had three reasons to do something. The radon readings were on the border of the limit. There is asthma in the family. And the old system was one Villavent fan shared by the cooker hood, the bathrooms and the laundry room, so smell from one room ended up in the next.
+We had three reasons to do something. The radon readings were on the border of the limit, and there is asthma in the family. The old system was also just one Villavent fan shared by the cooker hood, the bathrooms and the laundry room, so the smell from one room could end up in the next.
 
-So in June and July 2025 I put in a Flexit L6 SW with a rotating heat exchanger, rated at up to 95%. It stands in the attic. The ducts are spiro in 125, 160 and 200 mm with 50 mm of insulation, about 65 meters of it, run through the attic and down through one chase in a wall.
+In June and July 2025 I installed a Flexit L6 SW in the attic. It has a rotating heat exchanger that is rated at up to 95%. The ducts are spiro in 125, 160 and 200 mm with 50 mm of insulation, about 65 meters in total. They run through the attic and down through a chase in one of the walls.
 
 ![The ventilation unit in the attic](../assets/ventilation/unit-in-attic.jpg)
 
 *The unit in the attic, before the ducts were connected.*
 
-## The over-ambition
+## Twice the ducts
 
-The normal design is simple. Fresh air goes into bedrooms and living rooms and is pulled out from bathrooms and the kitchen. Air moves between the rooms under the doors.
+Normally you supply fresh air to bedrooms and living rooms, and extract it from bathrooms and the kitchen. The air moves between the rooms under the doors.
 
-I did not want that. I wanted each room to be self-sufficient, so a room with the door shut still gets what it needs. Most rooms therefore have both a supply and an extract valve.
+I wanted each room to work by itself, so that it gets enough air also when the door is closed. Most rooms therefore have both a supply and an extract valve.
 
-That doubles the ducting. In an existing house it also means ducts that have to cross each other in places that were never built for one duct, let alone two.
+This means twice as many ducts. In an existing house they also have to cross each other in places that were not made for even one duct.
 
 ![Spiro ducts and bends](../assets/ventilation/ducts.jpg)
 
 *200 and 160 mm spiro duct.*
 
-And I had a second demand that pulled the other way. Nothing was to be visible. No lowered ceilings and no boxes along the walls. So I wanted twice the ducts and none of them in sight, in a house that was finished 25 years ago.
+I also didn't want any of it to be visible, so no lowered ceilings and no boxes along the walls. That is not easy in a house that was finished 25 years ago.
 
 ![An insulated duct in the narrow space above the living room ceiling](../assets/ventilation/duct-above-living-room.jpg)
 
@@ -45,16 +45,16 @@ And I had a second demand that pulled the other way. Nothing was to be visible. 
 
 *Two insulated ducts going down through an opened wall. The wall was closed again afterwards.*
 
-Would I do it again? Yes, I would. I will get to why when the valves are set, since that is where the extra ducts are supposed to pay off.
+I would still do it the same way again. The valves have to be adjusted before I know how much the extra ducts help, so I will write more about that later.
 
-## The joke
+## No support from Enova
 
-I assume the work alone would be 200,000 NOK from a contractor, and likely more with this layout. I paid for parts.
+I assume the work alone would be 200,000 NOK from a contractor, and likely more with this layout. I only paid for the parts.
 
-Enova supports balanced ventilation in houses with a building permit from before July 2010. Ours qualifies. But the criteria require that professionals do the installation. So if you pay someone for the standard job, you get support. If you plan, build and measure a more thorough one yourself, you get nothing, however well it performs.
+Enova supports balanced ventilation in houses with a building permit from before July 2010, and ours qualifies. But it has to be installed by professionals. So if you pay someone to do the standard job you get support, but if you do a more thorough one yourself you get nothing, even if you can measure that it works well.
 
-I got no support. That is a joke, tbh.
+So I got no support. That is a joke, tbh.
 
 ## What is left
 
-The system runs, but the valves are not set yet. Until they are, I have a lot of duct and no proof that it was worth it.
+The system is running, but I have not adjusted the valves yet.

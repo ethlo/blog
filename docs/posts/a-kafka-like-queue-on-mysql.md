@@ -4,21 +4,21 @@ categories:
   - Java
   - Databases
 share: assets/social/a-kafka-like-queue-on-mysql.png
-description: "Everybody knows you should not build a message queue on a database. I just did, and I think it was the right call."
+description: "You are usually told not to build a message queue on a database. I just did it anyway, and I think it was the right choice for us."
 image: assets/thumbs/a-kafka-like-queue-on-mysql.jpg
 ---
 
 # A Kafka-like queue on MySQL
 
-Everybody knows you should not build a message queue on a database. I just did, and I think it was the right call.
+You are usually told not to build a message queue on a database. I just did it anyway, and I think it was the right choice for us.
 
 <!-- more -->
 
-What I needed was small. Events have to be kept for a few days. A client that reconnects must be able to say "I have seen up to message 45,610" and get the rest. The volume is a few tens of messages per second.
+I didn't need much. The events must be kept for a few days, and a client that reconnects must be able to say "I have seen up to message 45,610" and get the rest. There are a few tens of messages per second.
 
-Kafka does that, and it is what I would pick for real volume. But a Kafka cluster is something you operate. It needs ZooKeeper, monitoring and someone who knows what to do when a broker is unhappy. For tens of messages per second that is absurd, and we already run MySQL.
+Kafka can do this, and it is what I would use if there were a lot more messages. But then we would have to run a Kafka cluster with ZooKeeper and monitoring, and someone would have to know what to do when a broker has problems. For tens of messages per second that is too much, and we already run MySQL.
 
-So [kfka](https://github.com/ethlo/kfka) keeps the part of Kafka I needed. Messages are rows in one table, and the client holds its own offset.
+So I made [kfka](https://github.com/ethlo/kfka), which has the part of Kafka I needed. The messages are rows in one table, and the client keeps track of its own offset.
 
 <svg viewBox="0 0 680 136" role="img" aria-label="Messages 45,608 to 45,613 in a row, with the client's last seen id at 45,610 and the following three delivered" style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" text-anchor="start" fill="currentColor" opacity="0.75">One table, ordered by id. The client says what it saw last and gets the rest.</text>
@@ -51,14 +51,12 @@ new KfkaPredicate()
     .addPropertyMatch("userId", 123));
 ```
 
-A new listener can also rewind, and get up to the last 100 messages before the live ones. That makes it a good fit behind server-sent events and websockets, where the browser drops the connection all the time and wants to continue where it was.
+A new listener can also ask for up to the last 100 messages before it gets the live ones. This is useful with server-sent events and websockets, since the browser loses the connection now and then and has to continue from where it was.
 
-Since it is a table, you can filter on your own columns, here `userId`. Kafka cannot do that for you. Old messages are deleted on a timer after the retention time.
+As it is just a table you can also filter on your own columns, here `userId`. Kafka can't do that for you. Old messages are deleted by a timer after the retention time.
 
-## What it is not
+## Limitations
 
-It is not Kafka. There are no partitions and no consumer groups, and the throughput is whatever one MySQL table gives you. If the volume grows by a factor of a hundred, this is the wrong tool and I will have to say so.
+There are no partitions and no consumer groups, and it can't be faster than one MySQL table. If we get a hundred times as many messages we will need something else.
 
-I still feel a bit like I am getting away with something.
-
-*Update, November 2026: it never had to be replaced. It has carried every use we have had for it, also for the largest customers.*
+*Update, November 2026: we never had to replace it. It has worked for everything we have used it for, also for the largest customers.*

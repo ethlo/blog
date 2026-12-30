@@ -4,18 +4,18 @@ categories:
   - Java
   - XML
 share: assets/social/json-schema-to-xsd.png
-description: "Everyone is moving from XML to JSON. I just wrote a tool that goes the other way."
+description: "I just wrote a tool that converts JSON Schema to XSD, even if most people are going from XML to JSON these days."
 ---
 
 # JSON Schema to XSD
 
-Everyone is moving from XML to JSON. I just wrote a tool that goes the other way.
+I just wrote a tool that converts JSON Schema to XSD, even if most people are going from XML to JSON these days.
 
 <!-- more -->
 
-I am not nostalgic about XML. But a lot of systems still describe their services with an XML schema, also when the payloads themselves are JSON. So you end up with one definition in JSON Schema, and the need for the same thing as XSD on the other side. Writing both by hand means they will drift apart, and you find out when a message is rejected.
+A lot of systems still describe their services with an XML schema, also when the messages themselves are JSON. So you may have a definition in JSON Schema, and then need the same as XSD for the other side. If you write both by hand they will be different sooner or later, and you typically find out when a message is rejected.
 
-So I generate one from the other. [jsons2xsd](https://github.com/ethlo/jsons2xsd) takes a JSON Schema and gives you an XSD.
+[jsons2xsd](https://github.com/ethlo/jsons2xsd) takes a JSON Schema and generates the XSD:
 
 ```java
 final Config cfg = new Config.Builder()
@@ -50,6 +50,6 @@ becomes this:
 
 Required properties become plain elements, and optional ones get `minOccurs="0"`. `date-time` becomes `dateTime`, and `number` becomes `decimal`.
 
-That was the easy part. The two do not think alike. JSON Schema says what a value may be. XSD says what a document looks like, in order. A JSON number has no size, and XSD wants to know if it is an `int` or a `long`. Arrays are natural in one and a repeated element in the other. Not everything survives the trip, and I have only done the parts I need.
+Some of it is harder to convert. JSON Schema describes which values are allowed, but an XSD also describes the order of the elements. A number in JSON has no size, but in XSD you have to choose between `int` and `long`. Arrays have to become repeated elements. Not everything can be converted, and I have only done the parts I need.
 
-*Update, November 2026: it became my most starred repository. The issues over the years were about what I guessed in 2013: arrays, simple types and int64.*
+*Update, November 2026: it became my most starred repository. The issues over the years have been about the things I had to guess in 2013, which are arrays, simple types and int64.*

@@ -3,25 +3,25 @@ date: 2026-10-29
 categories:
   - Homelab
 share: assets/social/661-backups-and-none-of-them-off-site.png
-description: "At work I would never accept a system without a tested, off-site backup. At home I ran one for years, and it held everything I actually care about."
+description: "I found 661 backups of Home Assistant on my server at home, and all of them were on the same disk as Home Assistant. At work I would never accept a system without a tested, off-site backup."
 image: assets/thumbs/661-backups-and-none-of-them-off-site.jpg
 ---
 
 # 661 backups and none of them off-site
 
-At work I would never accept a system without a tested, off-site backup. At home I ran one for years, and it held everything I actually care about.
+I found 661 backups of Home Assistant on my server at home, and all of them were on the same disk as Home Assistant. At work I would never accept a system without a tested, off-site backup.
 
 <!-- more -->
 
-I only found out because I was doing something else. I wanted the home server written down as Ansible, so I could rebuild it if it died. Before changing anything I went through what was there.
+I wanted to set up the home server with Ansible, so I could rebuild it if it died. Before I changed anything I went through what was there, and that is how I found it.
 
-Home Assistant had 661 backups. 335 GB of them, on the same SSD as Home Assistant itself. So one dead disk would take the system and every backup of it at the same moment. The disk was also 97% full, and the backups were the reason.
+The backups were 335 GB, on the same SSD as Home Assistant itself. So if that disk died I would lose the system and all the backups at the same time. The disk was also 97% full, mostly because of the backups.
 
-It gets worse. I did have a backup script. I wrote it myself, it zipped things to that same SSD, and I never put it on a timer. I ran it by hand until I stopped, and that turned out to be January 2025.
+I also had a backup script that I had written myself. It made zip files on the same SSD, and I never set it up to run on a timer. I ran it by hand now and then, and the last time was in January 2025.
 
-I also had a cloud remote, rclone to Google Drive through my own OAuth app. That one is almost funny. An app left in "Testing" gets a token that expires after 7 days. So it worked for a week, and then it answered `invalid_grant` to nobody for a very long time.
+Then there was rclone to Google Drive, with my own OAuth app. When the app is in "Testing" the token expires after 7 days. So it worked for a week, and after that it failed with `invalid_grant`, and I didn't notice.
 
-So I had backups, a backup script and a cloud remote, and no backup.
+So I had three different things that looked like a backup, but no real one.
 
 <svg viewBox="0 0 680 102" role="img" aria-label="Backup data, GB" style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" fill="currentColor" opacity="0.75">Backup data, GB</text>
@@ -33,26 +33,22 @@ So I had backups, a backup script and a cloud remote, and no backup.
 <text x="215.0" y="79" font-size="13" fill="currentColor">15 GB</text>
 </svg>
 
-## Why I let it happen
+## Why it happened
 
-None of this is hard, and that is the uncomfortable part. I know how to do it, and I do it properly for other people's data every day.
+This is not difficult, and I do it properly for other people's data every day. I think the difference is that at work somebody asks about it. There is a review or an audit, or a colleague who wants to see that a restore works. At home everything just kept running, so I didn't think about it.
 
-I think it is because at work somebody asks. There is a review, an audit, a colleague who wants to see the restore. At home nobody asks, and everything just keeps working, so it feels fine. Home Assistant even helps you feel fine, since it makes a backup every night and keeps all of them. 661 nights of it.
-
-The data at home is the data I cannot get back from anyone. I treated it the worst.
+But I can't get the data at home back from anyone else, so I should have been more careful with it.
 
 ## What I did about it
 
-Home Assistant now keeps 3 backups. A restic snapshot goes off-site every night at 03:30. The databases are dumped properly first, `sqlite3 .backup` for SQLite and `--single-transaction` for MySQL, since copying a live database file gives you something that only looks like a backup. I keep 14 daily, 8 weekly and 12 monthly, and every Sunday 5% of the data is read back.
+Home Assistant now keeps 3 backups, and restic sends a snapshot off-site every night at 03:30. I dump the databases first, with `sqlite3 .backup` for SQLite and `--single-transaction` for MySQL, since you can't trust a copy of a database file that is in use. I keep 14 daily, 8 weekly and 12 monthly snapshots, and every Sunday it reads back 5% of the data to check it.
 
-The whole off-site set is about 15 GB. I had been keeping 335.
+All of this is about 15 GB, and I used to have 335.
 
-The part I care most about is small. The job reports its state to Home Assistant, and I get a notification on anything but `ok`. I also get one when 36 hours pass without a run. The first rule would not have saved me. My old script never failed, it just never ran, and a job that never starts sends no error.
+The job also reports its status to Home Assistant, and I get a notification if it is anything but `ok`. I also get one if it has not run for 36 hours. That one is important, because my old script never failed, it was just never started.
 
-And I still got it wrong on the first try. One path in the backup list no longer existed. restic exits with code 3 on that, my script had `set -e`, and so it would have stopped before pruning old snapshots, every night, quietly. That is the same mistake a third time. It was caught in review before the first run, which says something about reviews and something about me.
+I still made a mistake on the first try. One of the paths in the backup list didn't exist any more. restic then exits with code 3, and since my script had `set -e` it would have stopped there every night, before it removed the old snapshots. Luckily it was found in the review before the first run.
 
-## What I still skimp on
+## What is missing
 
-The camera recordings are 1.2 TB and live on the RAID only. Too big to send anywhere, I tell myself. The RAID is 83% full.
-
-I would not accept that answer from anyone at work.
+The recordings from the cameras are 1.2 TB, and they are only on the RAID, which is 83% full. I tell myself that it is too much to send anywhere, but I would not have accepted that answer at work.

@@ -3,21 +3,21 @@ date: 2026-11-12
 categories:
   - Homelab
 share: assets/social/the-home-network-as-a-yaml-file.png
-description: "I have replaced the router and the core switch at home, and neither was set up by hand. The whole network is now one YAML file and an Ansible playbook."
+description: "I have replaced the router and the core switch at home. All of the network is now set up from one YAML file with an Ansible playbook."
 image: assets/thumbs/the-home-network-as-a-yaml-file.jpg
 ---
 
 # The home network as a YAML file
 
-I have replaced the router and the core switch at home, and neither was set up by hand. The whole network is now one YAML file and an Ansible playbook.
+I have replaced the router and the core switch at home. All of the network is now set up from one YAML file with an Ansible playbook.
 
 <!-- more -->
 
-The old setup was a consumer mesh router doing everything, and a switch that could only be set up by clicking in a web page. It worked. I also had no idea what I had clicked in it over the years, and which of those clicks the house depended on.
+Before this I had a consumer mesh router that did everything, and a switch that could only be configured from a web page. It worked, but over the years I had clicked on a lot of things in there, and I didn't know which of them were important.
 
-That is what bothered me. I had already put the home server in a repository, so it can be rebuilt from nothing. The network under it was the one part that only existed as settings inside a box.
+I had already put the setup of the home server in a repository, so I can rebuild it from nothing. I wanted the same for the network.
 
-So there is a new router and a new core switch, both MikroTik, and neither is set up by hand. One file describes the network: the devices, their fixed leases and names, and the rules. An Ansible playbook applies it to both boxes over their API.
+The new router and core switch are both from MikroTik. The file has the devices with their fixed leases and names, and the rules. Then the playbook sends it to both boxes over their API.
 
 ```bash
 ansible-playbook network.yml --check --diff     # dry run
@@ -47,18 +47,18 @@ ansible-playbook network.yml --diff
 
 *The two blue boxes are set up from the file.*
 
-## The switch-over
+## Changing the router
 
-This was the part I was nervous about. You cannot test a router change from behind the router you are changing.
+I was a bit nervous about this part, since you lose the connection if you make a mistake on the router you are connected through.
 
-So the new router first ran in a staging mode, on its factory network, next to the old one. I could plug a laptop into it and check that it gave out addresses, answered DNS and reached the internet, while the house still ran on the old router. The switch-over was then one variable changed from `staging` to `final`, a playbook run, and some cables moved in the right order. The plan allowed for 15 to 30 minutes without internet.
+So I first ran the new router in a staging mode next to the old one, on its factory network. Then I could connect a laptop to it, and check that it gave out addresses, answered DNS and had internet access. The house was still using the old router. To switch over I changed one variable from `staging` to `final`, ran the playbook and moved some cables. I had planned for 15 to 30 minutes without internet.
 
-What broke? Nothing really. The game server did not answer from inside the house afterwards, and that was all.
+It went well. The only problem was that the game server didn't answer from inside the house afterwards.
 
-Two things I would tell someone doing the same. Give the old router a fixed address of its own when it becomes an access point, so it can never take the new router's address. And keep a way in that does not depend on the config being right. Each box still answers on its factory address from a cable until I remove that on purpose.
+If you are going to do the same, I have two tips. If you keep the old router as an access point, give it a fixed address, so it can't take the address of the new one. You should also have a way to get in if the config is wrong. Both boxes still answer on their factory address if I connect a cable, and I will keep it like that until I am sure.
 
 ## Is it over-engineering?
 
-For a network with one router, probably yes. I would say so if someone showed it to me at work. Nobody needs a dry run to add a DHCP lease.
+It probably is for a network with one router, and I would have said so if someone showed me this at work. You don't need a dry run to add a DHCP lease.
 
-But I can read the whole network in one file now, and see in a diff what changed and when. The next time something stops working, there is a file and a history to look at, where before there was only my memory.
+But now I can see the whole network in one file, and what was changed and when. Earlier I had to remember it.

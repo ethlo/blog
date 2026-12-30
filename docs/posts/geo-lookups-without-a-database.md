@@ -4,24 +4,22 @@ categories:
   - Java
   - Geo
 share: assets/social/geo-lookups-without-a-database.png
-description: "In May I imported the world into MySQL. In October I deleted the database, and the library got simpler."
+description: "In May I imported geo data for the whole world into MySQL. In October I removed the database again, and the library is simpler without it."
 ---
 
 # Geo lookups without a database
 
-In May I imported the world into MySQL. In October I deleted the database, and the library got simpler.
+In May I imported geo data for the whole world into MySQL. In October I removed the database again, and the library is simpler without it.
 
 <!-- more -->
 
-The data is the world. GeoNames has the places, with their names, coordinates and the hierarchy from continent down to town. GeoLite2 maps IP ranges to locations. I wanted one library that answers the simple questions: where is this IP, what is near this point, is this town inside that county.
+The data comes from two places. GeoNames has the places, with names, coordinates and the hierarchy from continent down to town. GeoLite2 maps IP ranges to locations. I wanted one library that could tell me where an IP address is, what is near a point, and if a town is inside a county.
 
-I put it in a database, as I do with data. Import the files, add spatial indexes, write queries. It worked, and it had all the usual company. A schema, an import that took its time, encoding trouble on the build server, and a database that had to be running before a single test could.
+I normally put data in a database, so I did that here as well. I imported the files, added spatial indexes and wrote the queries. It worked, but it also gave me a schema, an import that took a long time and encoding problems on the build server. And the database had to be running before I could run a single test.
 
-Then I looked at what the data is. It changes when I download a new file, and at no other time. Nobody writes to it. There are no transactions and no concurrent updates, and nothing has to survive a crash, since the source files are still there.
+Then I had a look at how the data is used. It only changes when I download a new file, and nobody else writes to it. So I don't need transactions or concurrent updates, and if something crashes I still have the source files. I was not using any of the things a database is good at.
 
-Everything a database is good at, I was not using. I was using it as a slow way to read a file.
-
-The commit log from October tells the rest:
+This is from the commit log in October:
 
 ```text
 2017-10-13 Load IP and locations into memory for maximum performance
@@ -30,12 +28,8 @@ The commit log from October tells the rest:
 2017-10-23 Now writing a dedicated MBR file on data import to make loading/startup a lot faster
 ```
 
-[geodata](https://github.com/ethlo/geodata) now reads its data from files into structures made for each question. IP ranges are sorted, so a lookup is a binary search. For "what is near this point", each boundary has a bounding rectangle, and those are checked before any real geometry is touched. The whole thing is a few hundred megabytes.
+[geodata](https://github.com/ethlo/geodata) now reads the data from files, into structures that are made for each type of lookup. The IP ranges are sorted, so I can use a binary search. To find what is near a point, each boundary has a bounding rectangle, and those are checked before the real geometry. Everything together is a few hundred megabytes.
 
-## It turned into something else
+I spent more time on finding the best structure for each lookup than the library really needed. But it is a lot easier to deploy now, since there is nothing to install or migrate.
 
-I should admit that this stopped being about geo data somewhere along the way. Once the database was gone, every lookup became a question of which structure fits, and I spent more time on that than the library needed.
-
-For deployment it paid off. There is nothing to install and nothing to migrate.
-
-A database is still the right answer when the data changes. This data does not.
+I would still use a database if the data was changing.

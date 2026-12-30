@@ -5,23 +5,23 @@ categories:
   - House
   - Home Assistant
 share: assets/social/the-heat-exchanger-was-holding-back-on-purpose.png
-description: "The ventilation halved the radon. It also cost 640 watts, and one setting was the reason."
+description: "The new ventilation has halved the radon in the house. But it also took about 640 watts of heat out of the house, and most of that was because of one setting."
 image: assets/thumbs/the-heat-exchanger-was-holding-back-on-purpose.jpg
 ---
 
 # The heat exchanger was holding back, on purpose
 
-The ventilation halved the radon. It also cost 640 watts, and one setting was the reason.
+The new ventilation has halved the radon in the house. But it also took about 640 watts of heat out of the house, and most of that was because of one setting.
 
 <!-- more -->
 
-The [last post about the ventilation](/balancing-ventilation-44-watts-for-200-m3h/) ended with the part I had not measured: the heat recovery. Winter will show, I wrote. It did, just not in the way I expected.
+In the [last post about the ventilation](/balancing-ventilation-44-watts-for-200-m3h/) I wrote that I had not measured the heat recovery, and that I would see how it worked in the winter.
 
-## Five years in one place
+## Collecting the data
 
-The Airthings in the living room has measured radon since November 2021, every five minutes. Home Assistant only had the last two weeks, so I exported the rest from Airthings' web page and loaded it into the ClickHouse database next to Home Assistant's own data. Next to it went hourly weather from two met.no stations a few kilometres away, and every hour of electricity since 2021 from Tibber.
+We have had an Airthings in the living room since November 2021, and it measures radon every five minutes. Home Assistant only had the last two weeks, so I exported the rest from the Airthings web page. I put it in the ClickHouse database where I already have the data from Home Assistant. I also added hourly weather from two met.no stations a few kilometres away, and the electricity for every hour since 2021 from Tibber.
 
-That is almost two million rows. I did the digging with an AI agent that has read-only access to the database, which made it cheap to ask the next question.
+This is almost two million rows. I used an AI agent with read-only access to the database to look through it, so it was easy to check new ideas.
 
 <svg viewBox="0 0 680 192" role="img" aria-label="Radon in the living room, January to March average, Bq/m³. 2022: 111, 2023: 119, 2024: 113, 2025: 111, 2026: 57, the first winter with balanced ventilation." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" fill="currentColor" opacity="0.75">Radon in the living room, January to March, Bq/m³</text>
@@ -42,11 +42,11 @@ That is almost two million rows. I did the digging with an AI agent that has rea
 <text x="378.5" y="169" font-size="13" fill="currentColor">57, with ventilation</text>
 </svg>
 
-The first winter with balanced ventilation has about half the radon of the four before it. The yearly average went from around 70 to 42 Bq/m³.
+The first winter with balanced ventilation has about half the radon of the four before it. The average for the year went from around 70 to 42 Bq/m³.
 
-## Not a mild winter
+## Was it just a mild winter?
 
-A mild winter alone lowers radon, so I compared days with the same outdoor temperature.
+There is less radon in a mild winter, so I also compared days with the same outdoor temperature.
 
 <svg viewBox="0 0 680 268" role="img" aria-label="Radon by daily outdoor temperature, Bq/m³, before and after the ventilation: lower at every temperature, by about half on cold days." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" fill="currentColor" opacity="0.75">Radon by outdoor temperature that day, Bq/m³</text>
@@ -84,11 +84,11 @@ A mild winter alone lowers radon, so I compared days with the same outdoor tempe
 <rect x="420" y="246" width="12" height="12" rx="2" fill="#4f8cff"/><text x="438" y="257" font-size="12" fill="currentColor">With ventilation</text>
 </svg>
 
-It is lower at every temperature, by about half on the cold days. January and February 2026 were cold, with weeks below −5 °C. Before the ventilation, windy days had a little more radon. Snow on the ground made no difference at all. The cause is mostly dilution: three hundred cubic metres an hour of fresh air.
+It is lower at all temperatures, and about half on the cold days. January and February 2026 were also cold, with weeks below −5 °C. Before the ventilation there was a little more radon on windy days, but snow on the ground made no difference. I think the main reason is just that we get three hundred cubic metres of fresh air every hour.
 
-## The bill
+## The electricity
 
-Then I did the same with the electricity. Per day, against the outdoor temperature, per heating season.
+Then I did the same for the electricity. This is the use per day compared to the outdoor temperature, for each heating season:
 
 | Season | Power at 0 °C | Extra per degree colder |
 |---|---:|---:|
@@ -96,17 +96,17 @@ Then I did the same with the electricity. Per day, against the outdoor temperatu
 | 2024/25 | 3.5 kW | 2.3 kWh/day |
 | 2025/26, with ventilation | 4.3 kW | 3.1 kWh/day |
 
-About 750 W more, at the same weather. Fresh air has to be heated, but the unit has a rotating heat exchanger rated up to 95%, and the electric reheater has been off for months. 750 W was too much.
+With the same weather we now use about 750 W more. The fresh air has to be heated, but the unit has a rotating heat exchanger that is rated up to 95%, and the electric reheater has been off for months. So 750 W was too much.
 
-## Sixteen degrees
+## The set point
 
-The unit reports its temperatures to Home Assistant. Every day for two weeks the supply air was 15.5 °C, while the air from the rooms was 20 to 21 °C and the outside air around zero. The exchanger ran at 20 to 38% of its speed.
+The unit sends its temperatures to Home Assistant. For two weeks the supply air was 15.5 °C every day. The air from the rooms was 20 to 21 °C, and it was around zero outside. The heat exchanger only ran at 20 to 38% of its speed.
 
-The reason was the supply set point, 16 °C. Below the set point the exchanger runs flat out. When the supply air reaches it, the unit slows the exchanger down, and the rest of the heat goes out with the exhaust. I had set it low to save the reheater. With the reheater off, a low set point saved nothing. It only threw heat away.
+This was because the set point for the supply air was 16 °C. When the supply air gets to the set point, the unit slows down the heat exchanger, and the rest of the heat goes out with the exhaust air. I had set it low so the reheater would not use much. But the reheater was off, so I didn't save anything, I just lost heat.
 
-At 300 m³/h, 15.5 °C air into a 22 °C house is about 640 W of heat the floor heating and the heat pump have to make up for. Add the fans and you are at the 750 W.
+When you blow 300 m³/h of 15.5 °C air into a 22 °C house, the floor heating and the heat pump have to add about 640 W. With the fans in addition it is close to the 750 W.
 
-The 84% on the dashboard was never wrong. That is what the exchanger can do. The set point decided how much of it the house got, and in practice it was about 75%.
+The 84% I saw on the dashboard is correct, but that is what the heat exchanger can do. With my set point we only got about 75%.
 
 | | Set point 16 °C | Set point 20.5 °C |
 |---|---:|---:|
@@ -115,20 +115,20 @@ The 84% on the dashboard was never wrong. That is what the exchanger can do. The
 | Exhaust air | 5–8 °C | 3 °C |
 | Heat taken from the house | ~640 W | ~100 W |
 
-My wife had said the living room felt cold all autumn. Air at 15.5 °C from the supply valves would do that.
+My wife had said all autumn that the living room felt cold, and this is probably why.
 
-## What it does now
+## The new settings
 
-Below 18 °C outside the set point is 20.5 °C, so every degree the exchanger can find stays in the house. Above 19 °C it drops to 16 °C, and the outside air goes past the exchanger and cools instead. The outside temperature is the median of four sensors around the house. The unit's own sensor reads about 3 °C too warm.
+When it is below 18 °C outside, the set point is now 20.5 °C, so we keep as much of the heat as possible. Above 19 °C it is 16 °C, and then the outside air goes past the heat exchanger and cools the house. I use the median of four sensors around the house for the outside temperature, since the sensor in the unit shows about 3 °C too much.
 
-When CO2, radon, bathroom humidity and air pressure are all fine, the unit now also drops to its lowest mode, 200 m³/h. That is still above the requirement.
+If CO2, radon, humidity in the bathrooms and air pressure are all fine, the unit also goes down to the lowest mode, 200 m³/h. That is still more than the requirement.
 
-The duct sensors from last time do more now as well. Pressure in a duct goes with the square of the airflow, so with the balancing protocol as calibration they give airflow in m³/h. If it falls at the same fan speed, the filter is clogging. That is better than the unit's own filter warning, which is a six-month timer.
+I also use the duct sensors for more now. The pressure in a duct follows the square of the airflow, so with the numbers from the balancing I can calculate the airflow in m³/h. If it goes down at the same fan speed, the filter is getting clogged. The filter warning in the unit is just a six-month timer.
 
 ## What I got wrong
 
-I took the set point at face value. It sounded like a comfort setting, and it was really the setting for how much heat to keep.
+I thought the set point was only for comfort, and I didn't realise that it decides how much of the heat we keep.
 
-The sensor boxes also had their tubes on the wrong ports, which I found by turning on the cooker hood. It should give underpressure in the house, and the sensor said overpressure. While I stood there, I felt cold air pulled in around the attic hatch. That one goes both ways: most of the winter the top of the house is in slight overpressure, and then warm, moist air goes up into the cold attic instead. A strip of sealing tape will fix it.
+I had also connected the tubes on the sensor boxes to the wrong ports. I found out when I turned on the cooker hood. It should give underpressure in the house, but the sensor said overpressure. At the same time I felt cold air coming in around the attic hatch. Most of the winter it is the opposite, with a slight overpressure at the top of the house, so warm and moist air goes up into the cold attic. I will fix that with a sealing strip.
 
-The radon is still half of what it was. The heat bill for it is now about a sixth.
+The radon is still half of what it was, and the extra heat we use for it is now about a sixth.

@@ -3,27 +3,23 @@ date: 2026-10-22
 categories:
   - AI
 share: assets/social/a-study-buddy-that-refuses-to-give-the-answer.png
-description: "We built it in about an hour. Agreeing on what to build took most of the day."
+description: "At Claude Impact Lab in Oslo we made a study buddy that gives hints and not the answer. It took about an hour to build, and most of the day to agree on what to build."
 ---
 
 # A study buddy that refuses to give the answer
 
-We built it in about an hour. Agreeing on what to build took most of the day.
+On 21 October we made a study buddy for pupils at Claude Impact Lab in Oslo. It took about an hour to build it, but we used most of the day to agree on what it should do.
 
 <!-- more -->
 
-This was at Claude Impact Lab in Oslo on 21 October. The idea was a study buddy for pupils, with one rule: it does not give the answer.
+The most important rule is that it does not give the answer. If you ask a normal AI model a maths question, you get the answer with a full explanation at once. That doesn't help much with homework, as the pupil gets the answer without learning anything.
 
-That sounds like a small rule. It is the opposite of what these models do by themselves. Ask one a maths question and you get the answer, worked out and explained, before you have thought at all. For homework that is close to useless. The pupil gets the answer and learns nothing.
+So tenkemakker gives hints. The first one is small, and just says something about where to look. If you ask again you get a bit more, but it always stops before the answer.
 
-So tenkemakker has a ladder of hints. The first is small, a nudge towards where to look. Ask again and you get a bit more. It moves up one step at a time, and it stops before the answer.
-
-Then comes the part I like best. When the pupil has it, the roles are turned. The bot plays the one who does not understand, and the pupil has to teach it back. You do not know a thing until you can explain it, and a bot is a patient audience.
+When the pupil has found the answer they change roles, and this is the part I like best. The bot pretends that it doesn't understand, and the pupil has to explain it. I think you have to be able to explain something before you really know it.
 
 ## What I learned
 
-Building it was the easy part. Once we were aligned on what it should do, it took an hour.
+I am used to spending little time on the idea and a lot on the code, since it usually takes months to build something. Here it only took an hour when we had agreed on what to make, so finding a good idea was most of the work.
 
-I am used to the opposite. In my work the idea is cheap and the building takes months, so we spend little time on the idea and a lot on the code. Here the cost has moved. When the building takes an hour, the time spent agreeing on a good idea is the work.
-
-I found that uncomfortable, and I still do. The part I am good at is the part that just got cheap.
+I still find that a bit uncomfortable, since building things is the part I am good at.

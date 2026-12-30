@@ -4,19 +4,19 @@ categories:
   - Java
   - Performance
 share: assets/social/itu-21-to-67-times-faster-than-java-time.png
-description: "In September 2026 I spent three days making a date parser faster. It already took less than a microsecond."
+description: "In September 2026 I spent three days on making a date parser faster, even if it already used less than a microsecond."
 image: assets/thumbs/itu-21-to-67-times-faster-than-java-time.jpg
 ---
 
 # Parsing ISO-8601 21 to 67 times faster than java.time
 
-In September 2026 I spent three days making a date parser faster. It already took less than a microsecond.
+In September 2026 I spent three days on making a date parser faster, even if it already used less than a microsecond.
 
 <!-- more -->
 
-ITU is my library for the timestamps machines send each other, RFC 3339 and the ISO-8601 subset around it. It has existed since 2017.
+ITU is my library for timestamps in RFC 3339, and the part of ISO-8601 around it. I have had it since 2017.
 
-After the three days, 1.16.0 parses a timestamp in 18 to 28 ns. `java.time` needs 542 to 577 ns for the same input on the same JDK. That is 21 to 30 times faster, and lenient parsing ends up 46 to 67 times faster. Nothing is allocated when you parse from a `char[]` or `byte[]`.
+Version 1.16.0 parses a timestamp in 18 to 28 ns. `java.time` needs 542 to 577 ns for the same input on the same JDK, so it is 21 to 30 times faster. With lenient parsing it is 46 to 67 times faster. It doesn't allocate anything if you parse from a `char[]` or `byte[]`.
 
 <svg viewBox="0 0 680 342" role="img" aria-label="Slowest input per operation, ns/op. Lower is better." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" fill="currentColor" opacity="0.75">Slowest input per operation, ns/op. Lower is better.</text>
@@ -52,34 +52,32 @@ After the three days, 1.16.0 parses a timestamp in 18 to 28 ns. `java.time` need
 <text x="317.1" y="319" font-size="13" fill="currentColor">247 ns</text>
 </svg>
 
-Measured with JMH on an i9-13900H laptop on JDK 25.0.4. The [full report](https://ethlo.github.io/date-time-wars/) has every input with error bars.
+I measured it with JMH on an i9-13900H laptop with JDK 25.0.4. The [full report](https://ethlo.github.io/date-time-wars/) has all the inputs, with error bars.
 
 ## Does it matter?
 
-For one timestamp, no, it does not. Half a microsecond is nothing.
+For one timestamp it doesn't matter, as half a microsecond is nothing. It can matter for a service that parses several timestamps in every request, or for a phone that parses thousands when it syncs.
 
-I tell people to measure before they optimise, and to stop when it is fast enough. By that rule I should have stopped years ago. I did not, since I like this kind of work, and I will not pretend the reason is better than that.
+But I mostly did it because I like this kind of work. I usually tell people to measure before they optimise, and to stop when it is fast enough, and then I should have stopped years ago.
 
-There is a real case too. A service that parses several timestamps per request, or a phone that parses thousands in one sync, pays that half microsecond every time. But that is the excuse and not the reason.
+## Keeping the numbers
 
-## Throwing away the numbers
+I have tried to make this parser faster several times over the years. I measured each time and kept what helped, but I didn't keep the numbers. So I didn't know what I had already tried.
 
-I have tuned this parser several times over the years. Each time I measured, kept what helped and threw away the numbers.
+This time I wrote a log with every attempt and its numbers, also for the ones I didn't keep. It has a section called "Dead ends, do not retry without a new reason". For example, I tried to write the fields into the buffer as soon as they were parsed. It looked like an obvious improvement, but it made no difference.
 
-So I could not say what I had already tried. This time I kept a log of every attempt with its numbers, kept or not. It has a section called "Dead ends, do not retry without a new reason". Writing fields into the buffer as soon as they were parsed is in there. It looked obvious and gained nothing.
+I should have done this from the start.
 
-For someone who goes on about measuring, that took a long time to learn.
+## What makes it fast
 
-## How it got fast
+The parser knows the format, so it can read the digits at fixed positions. If the input is 19 characters or more, it doesn't have to check the length for each field. Dates are converted to day counts with Ben Joffe's algorithm. When formatting, it writes two digits at a time from a table, directly into the caller's buffer.
 
-No single trick. The parser knows the format, so it reads digits at fixed positions instead of asking a formatter what comes next. An input of 19 characters or more takes a path with no per-field length checks. Dates are converted to day counts with Ben Joffe's algorithm. When formatting, digits are written two at a time from a table, straight into the caller's buffer.
+`isValid` is hundreds of times faster than the JDK for invalid input. That is just because the JDK creates an exception with a stack trace, and ITU returns false.
 
-Validation is the odd one. `isValid` on bad input is hundreds of times faster than the JDK, and it is not due to anything clever. The JDK builds an exception with a stack trace to tell you no. ITU returns false.
+## Where it is not faster
 
-## Where it loses
+Formatting a duration takes about the same time as in the JDK, and for some inputs it is slower. This is also in the report.
 
-Formatting a duration is on par with the JDK, and slower for some inputs. It is in the report with the rest.
+ITU does less than the JDK as well. It has no locales, no patterns, and only the ISO calendar, so if you need those you should use something else. I have included `Instant.parse` in the benchmark, since it is the fastest one that is built in.
 
-ITU also does less. No locales, no patterns, no calendars other than ISO. If you need those, this is not the library. And `Instant.parse`, the fastest built-in path, is in the benchmark too, so the comparison is not against the slowest thing I could find.
-
-The benchmarks are in [date-time-wars](https://github.com/ethlo/date-time-wars). Run them on your own hardware before you believe mine.
+The benchmarks are in [date-time-wars](https://github.com/ethlo/date-time-wars), so you can run them on your own hardware.

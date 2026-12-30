@@ -3,41 +3,29 @@ date: 2026-09-19
 categories:
   - Gateway
 share: assets/social/five-bugs-in-my-own-gateway-in-one-day.png
-description: "On 18 September I filed five bugs against my own gateway. I had not found any of them myself. An AI review did, in code I have run since 2023."
+description: "On 18 September I registered five bugs in my own gateway. I didn't find any of them myself. They were found by an AI review, in code I have used since 2023."
 ---
 
 # Five bugs in my own gateway in one day
 
-On 18 September I filed five bugs against my own gateway. I had not found any of them myself. An AI review did, in code I have run since 2023.
+On 18 September I registered five bugs in my own gateway. I didn't find any of them myself. They were found by an AI review, in code I have used since 2023.
 
 <!-- more -->
 
-I had not expected much. The code is not new, it has been reviewed, and it has carried real traffic for years.
+I did not expect much from it, as the code has been reviewed before and has handled real traffic for years. This is what it found:
 
-This is what I got.
+- When the gateway writes request and response bodies to file, some of the data could be missing. `AsynchronousFileChannel.write` is allowed to write only a part of the buffer, but my code was done after the first callback. So the end of a body could be lost, with no error.
+- Services that were removed from the configuration still got traffic until the gateway was restarted.
+- If the upstream closed the connection in the middle of a response, the buffer files were not deleted. The access log also said 200, even if the client never got the full response.
+- A `Content-Type` header with errors in it gave an exception in the logging code, so that request was not logged.
+- The ClickHouse connection pool was never closed.
 
-A write to the file that captures request and response bodies could be short. `AsynchronousFileChannel.write` is allowed to write only part of the buffer, and my code completed after one callback. The rest was never written. So the tail of a captured body could be missing, with no error.
+The first one bothers me the most. The reason I have this gateway is to see what a client sent us, and then it could lose the end of the body without telling anyone.
 
-Upstream services that were removed from the configuration kept serving their routes. Forever, until restart.
+I know that a write can be short, as everyone who has worked with I/O does. I still wrote the code as if it could not happen, and I have read it many times since without noticing. It works in all the tests, since it almost never happens when writing to a local file.
 
-An upstream that closed the connection in the middle of a response left buffer files behind, and the access log said 200 for a response the client never got in full.
+When I review code I mostly look at what it does. The AI also seems to check each call against what the API is allowed to do, and I don't have the patience for that when I get to the fifth file.
 
-A malformed `Content-Type` header threw an exception in the logging code, so the request that most deserved a log entry got none.
+The second bug came from fixing another one. Earlier all the routes were removed on every refresh. That was a bug, but it also cleaned up the services that were gone. When I fixed it that no longer happened, and this was found in the review of the fix.
 
-And the ClickHouse connection pool was never closed.
-
-## What bothers me
-
-Look at the first one. This gateway exists to answer what a client sent us. And the capture could drop the end of the body without telling anyone. That is the one promise it makes.
-
-I know that a write can be short. Everyone who has done I/O knows that. I still wrote the code as if it could not, and then read it many times without seeing it. It works in every test, since a short write to a local file almost never happens.
-
-A person reviewing that code reads what it does. The machine seems to read what the API is allowed to do, and has the patience to check each call against it. I do not have that patience on the fifth file.
-
-## What I take from it
-
-AI reviews are powerful. I say that with a smiley, and with some discomfort.
-
-The second bug is worth a note of its own. It was a regression from another fix, and it was caught in the review of that fix. Before, the route map was wiped on every refresh, which cleaned up removed services as a side effect of a bug. I fixed the bug and lost the side effect.
-
-All five are fixed.
+I think AI reviews are powerful, even if it is also a bit uncomfortable. All five bugs are fixed.

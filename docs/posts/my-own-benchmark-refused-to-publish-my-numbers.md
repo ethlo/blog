@@ -4,35 +4,31 @@ categories:
   - Gateway
   - Performance
 share: assets/social/my-own-benchmark-refused-to-publish-my-numbers.png
-description: "I built a benchmark that decides by itself whether its numbers can be published. On the run I wanted to publish, it said no."
+description: "I made a benchmark that checks if its own results are good enough to be published. On the run I wanted to publish, it said no."
 image: assets/thumbs/my-own-benchmark-refused-to-publish-my-numbers.jpg
 ---
 
 # My own benchmark refused to publish my numbers
 
-I built a benchmark that decides by itself whether its numbers can be published. On the run I wanted to publish, it said no.
+I made a benchmark that checks if its own results are good enough to be published. On the run I wanted to publish, it said no.
 
 <!-- more -->
 
-I do not trust gateway benchmarks much, mine included. It is too easy to get a nice number. Run the load generator on the same cores as the gateway, leave turbo on, pick the run that looked best, and you have a figure that nobody can reproduce, including you.
+I don't trust gateway benchmarks much, and that includes my own. It is easy to get a nice number if you run the load generator on the same cores as the gateway, leave turbo on, and pick the best run. But then nobody can reproduce it, and neither can you.
 
-So the benchmark for [r7](https://github.com/ethlo/r7) is one command, and it is strict with me.
+The benchmark for [r7](https://github.com/ethlo/r7) is one command. It uses the published image, by digest, so I can't use something I built on my laptop. wrk and wrk2 are built from pinned commits. Before it starts it turns off SMT and turbo, sets the `performance` governor, and moves all other processes to separate cores. nginx is the backend, and nginx, the gateway and the load generator have their own cores. I use wrk to find the maximum throughput, and wrk2 to measure the p99 at a fixed rate, without coordinated omission.
 
-It measures the published image, by digest, and not something I built on my laptop. wrk and wrk2 are built from pinned commits. The host is tuned first: SMT and turbo off, the `performance` governor, and every other process moved to housekeeping cores. nginx as backend, the gateway and the load generator each get cores of their own. wrk finds the saturation throughput, and wrk2 holds a fixed rate, so the p99 is free of coordinated omission.
+It compares with two baselines. One is without a gateway, and shows the total cost of having one. The other is r7 with no filters and no journal, and I use that to see what a filter or a journal level costs.
 
-There are two baselines. One has no gateway, which shows what the proxy hop costs in total. The other is r7 in the path with no filters and no journal. What a filter or a journal level costs is quoted against the second one, since it has the same topology and the same contention, and the noise cancels.
-
-And every report opens with a verdict, PUBLISHABLE or NOT PUBLISHABLE. A dirty tree, a tuning step that did not apply, a missing run, or a backend that is not at least 10% faster than every r7 row, and the verdict is no.
+Every report starts with PUBLISHABLE or NOT PUBLISHABLE. It will not be publishable if there are uncommitted changes, if some of the tuning failed, if a run is missing, or if the backend is not at least 10% faster than all the r7 results.
 
 ## The run of 11 October
 
-NOT PUBLISHABLE.
+This one was NOT PUBLISHABLE. My first thought was that the benchmark was wrong, but I read the reasons, and there were three:
 
-My first reaction was that the verdict was wrong. That is the reaction the verdict is there for, so I read the reasons.
-
-There were three. nginx as a peer had reached the backend's own limit, so its number was the backend's and not nginx's. Spring Cloud Gateway could not hold the fixed 20,000 requests per second at all. And r7 itself could not hold that rate on the browser page with full journaling, where it saturates at 14,900.
-
-None of these is a broken measurement. They are results. A gateway that cannot hold the rate is a finding about the gateway. One of the three was about r7 itself, and I did not enjoy that one.
+- nginx as a gateway was as fast as the backend, so the number was really the limit of the backend.
+- Spring Cloud Gateway could not handle the fixed 20,000 requests per second at all.
+- r7 could not handle that rate either for the browser page with full journaling. The maximum there is 14,900.
 
 <svg viewBox="0 0 680 128" role="img" aria-label="API GET, saturation in requests per second on two cores." style="width:100%;max-width:680px;height:auto;font-family:inherit">
 <text x="0" y="16" font-size="13" text-anchor="start" fill="currentColor" opacity="0.75">API GET, saturation in requests per second on two cores.</text>
@@ -47,16 +43,16 @@ None of these is a broken measurement. They are results. A gateway that cannot h
 <text x="239.8" y="109" font-size="13" text-anchor="start" fill="currentColor">18,600</text>
 </svg>
 
-*The nginx bar is the backend's number. That was the first of the three reasons.*
+*The number for nginx is the limit of the backend, which was the first of the three reasons.*
 
-But the rule as I wrote it called them failures. So I had two choices. I could publish anyway and explain. Or I could change the rule, in the open, and show both.
+I don't think any of these are measuring errors. If a gateway can't handle the rate, that is a result, and I would want to know it. I did not enjoy that one of them was about r7.
 
-I changed the rule. A peer at the backend's limit and a fixed-rate run above capacity are now marked in the report as results, and do not fail the run. The published page has the original report with its NOT PUBLISHABLE at the top, and next to it the current verdict over the same result files.
+But with the rule I had written, they were errors. I could either publish it anyway with an explanation, or change the rule and show both results.
+
+I changed the rule. These cases are now shown as results in the report, and the run doesn't fail because of them. The page I published has the original report with NOT PUBLISHABLE at the top, and also the new verdict for the same result files.
 
 ## Is that cheating?
 
-It might look like it. I wrote a gate, it stopped me, and I moved the gate.
+I can see that it looks like it, since I changed the rule when it stopped me. I don't think it is, because the numbers are the same and you can read both verdicts. But I only found the problem with the rule because I wanted to publish that run. I hope I would have looked just as carefully if it had said PUBLISHABLE for a bad one.
 
-I do not think it is, since the numbers did not change and both verdicts are there to read. But I notice that I only found the flaw in the rule when it stood between me and a result I wanted. Would I have looked as hard if it had said PUBLISHABLE on a bad run? I hope so.
-
-The numbers come from one run. Every throughput figure carries the spread of its three repeats, and a difference smaller than that spread is not a finding. The [benchmark page](https://r7.ethlo.com/benchmarks/) has all of it.
+All the numbers are from one run. Each throughput number has the spread of its three repeats, and if a difference is smaller than that it doesn't mean anything. Everything is on the [benchmark page](https://r7.ethlo.com/benchmarks/).

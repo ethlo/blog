@@ -4,28 +4,26 @@ categories:
   - Gateway
 share: assets/social/a-gateway-that-remembers-every-request.png
 image: assets/thumbs/a-gateway-that-remembers-every-request.jpg
-description: "Recording every request body costs my new gateway about a third of its throughput. I think that is cheap."
+description: "r7 is my new gateway. It can record every request with the full body, and for API calls that costs about a third of the throughput. I think that is worth it."
 ---
 
 # A gateway that remembers every request
 
-Recording every request body costs my new gateway about a third of its throughput. I think that is cheap.
+I have made a new gateway that can record every request with the full body. It costs about a third of the throughput, and I think that is worth it.
 
 <!-- more -->
 
-The reason is a question I have been asked too many times: what did the client actually send us?
+I have been asked many times what a client actually sent us. It is usually when we get a new client, and even more when it is a client's client, and nobody in the meeting knows what their system sends. One side says the request was correct and the other says it was not. If it is recorded you can check it in a minute.
 
-It comes up when a new client is onboarded. It comes up more when it is a client's client, and nobody on the call knows what their system sends. Somebody says the request was correct, somebody else says it was not, and without a record it is one word against another. With a record it takes a minute.
+I have had this since 2023 in [cloud-gateway](https://github.com/ethlo/cloud-gateway), which is built on Spring Cloud Gateway. It works, but there are two things I don't like.
 
-I have had this since 2023 in [cloud-gateway](https://github.com/ethlo/cloud-gateway), built on Spring Cloud Gateway. It did the job. Two things about it wore me down.
+The first is the configuration, since Spring accepts anything. You can write `foo.bar=baz` and it starts without a warning, so you don't know if a setting is used at all. If a filter name is misspelled, you find out when a request fails.
 
-The first is configuration. Spring accepts anything. Write `foo.bar=baz` and it starts without a word, so you have no idea whether a setting stuck or had any effect. A misspelled filter is found by the request that should have gone through it.
-
-The second is the cost of recording on the request path.
+The second is that recording makes the requests slower.
 
 ## What r7 does differently
 
-[r7](https://github.com/ethlo/r7) has one `routes.yaml`, and it is checked before a single request is served. Unknown keys, misspelled filters, bad regular expressions and missing variables stop it at startup with a message. A bad edit to a running gateway is rejected, and the old routes keep serving.
+[r7](https://github.com/ethlo/r7) has one `routes.yaml`, and it is checked before it accepts any requests. If there are unknown keys, misspelled filters, bad regular expressions or missing variables it will not start, and you get a message about what is wrong. If you make a mistake when changing the config for a running gateway, the change is rejected and it continues with the old routes.
 
 ![The r7 status page with one row per route](../assets/gateway/r7-overview.png)
 
@@ -47,11 +45,11 @@ routes:
         level: FULL
 ```
 
-The journal is written to memory-mapped files on local disk, so there is no network call while the client waits. A separate process, the tailer, reads the files afterwards and ships them as JSON lines and as WARC, the format web archives use. Secret header and query values are stored as fingerprints and not as the values.
+The journal is written to memory-mapped files on local disk, so the client doesn't have to wait for a network call. A separate process, the tailer, reads the files afterwards and sends them on as JSON lines or as WARC, the format used by web archives. Secret headers and query values are stored as fingerprints.
 
 ## What it costs
 
-It is not free, and I would not trust anyone who said it was. Measured on two cores, against the same gateway with the journal off:
+I measured it on two cores, compared to the same gateway with the journal off:
 
 | Journal level | Throughput lost |
 |---|---:|
@@ -79,12 +77,12 @@ It is not free, and I would not trust anyone who said it was. Measured on two co
 <text x="590.0" y="136" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.6">60%</text>
 </svg>
 
-The 54% is a browser page with 8 KB of HTML recorded on every request. For API calls, `FULL` costs about a third of the throughput, and adds about 1.5 ms at p99 at 20,000 requests per second.
+The 54% is for a browser page, where 8 KB of HTML is recorded for every request. For API calls `FULL` costs about a third of the throughput, and adds about 1.5 ms at p99 with 20,000 requests per second.
 
-So recording every body costs a third of the gateway. I think that is cheap for what it answers, on the routes where the question gets asked. On the rest you record headers, or nothing. It is set per route, and it can turn itself up when a response fails.
+I would only use `FULL` on the routes where I need it, and record the headers or nothing on the others. You can set it for each route, and it can also record more when a response fails.
 
-## Where it stands
+## Status
 
-On the same two cores r7 sustains 2.3 to 2.9 times what cloud-gateway does. nginx is faster than both by a wide margin, and r7 adds about 2 ms at p99 over it. If you only need a reverse proxy, use nginx.
+On the same two cores r7 has 2.3 to 2.9 times the throughput of cloud-gateway. nginx is a lot faster than both, and r7 adds about 2 ms at p99 compared to it. So if you only need a reverse proxy you should use nginx.
 
-r7 is pre-release. It does not terminate TLS and has no scripting language, on purpose.
+r7 is pre-release. It doesn't terminate TLS and it has no scripting language, and both are on purpose.
